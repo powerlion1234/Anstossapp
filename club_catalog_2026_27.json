@@ -1,0 +1,979 @@
+{
+  "season": "2026/27",
+  "leagues": {
+    "Premier League": 20,
+    "Bundesliga": 18,
+    "LaLiga": 20,
+    "Serie A": 20,
+    "Ligue 1": 18
+  },
+  "club_count": 96,
+  "minimum_players_per_club": 11,
+  "minimum_total_player_entries": 1056,
+  "verified_rosters_complete": false,
+  "clubs": [
+    {
+      "league": "Premier League",
+      "club": "AFC Bournemouth",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Arsenal",
+      "minimum_required": 11,
+      "app_database_entries": 13,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Aston Villa",
+      "minimum_required": 11,
+      "app_database_entries": 1,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Brentford",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Brighton & Hove Albion",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Chelsea",
+      "minimum_required": 11,
+      "app_database_entries": 6,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Coventry City",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Crystal Palace",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Everton",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Fulham",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Hull City",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Ipswich Town",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Leeds United",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Liverpool",
+      "minimum_required": 11,
+      "app_database_entries": 9,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Manchester City",
+      "minimum_required": 11,
+      "app_database_entries": 12,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Manchester United",
+      "minimum_required": 11,
+      "app_database_entries": 4,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Newcastle United",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Nottingham Forest",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Sunderland",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Premier League",
+      "club": "Tottenham Hotspur",
+      "minimum_required": 11,
+      "app_database_entries": 1,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "1. FC Union Berlin",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "Bayer 04 Leverkusen",
+      "minimum_required": 11,
+      "app_database_entries": 3,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "FC Bayern München",
+      "minimum_required": 11,
+      "app_database_entries": 13,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "Borussia Dortmund",
+      "minimum_required": 11,
+      "app_database_entries": 7,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "Borussia Mönchengladbach",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "Eintracht Frankfurt",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "FC Augsburg",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "1. FC Köln",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "Hamburger SV",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "1. FSV Mainz 05",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "RB Leipzig",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "SC Freiburg",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "SC Paderborn 07",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "FC Schalke 04",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "SV Elversberg",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "TSG Hoffenheim",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "VfB Stuttgart",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Bundesliga",
+      "club": "SV Werder Bremen",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Deportivo Alavés",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Athletic Club",
+      "minimum_required": 11,
+      "app_database_entries": 1,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Atlético de Madrid",
+      "minimum_required": 11,
+      "app_database_entries": 5,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "FC Barcelona",
+      "minimum_required": 11,
+      "app_database_entries": 14,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "RC Celta",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "RC Deportivo",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Elche CF",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "RCD Espanyol",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Getafe CF",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Levante UD",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Málaga CF",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "CA Osasuna",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Racing Santander",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Rayo Vallecano",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Real Betis",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Real Madrid",
+      "minimum_required": 11,
+      "app_database_entries": 16,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Real Sociedad",
+      "minimum_required": 11,
+      "app_database_entries": 1,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Sevilla FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Valencia CF",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "LaLiga",
+      "club": "Villarreal CF",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Atalanta BC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Bologna FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Cagliari Calcio",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Como 1907",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "ACF Fiorentina",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Frosinone Calcio",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Genoa CFC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "FC Internazionale Milano",
+      "minimum_required": 11,
+      "app_database_entries": 7,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Juventus FC",
+      "minimum_required": 11,
+      "app_database_entries": 3,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "SS Lazio",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "US Lecce",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "AC Milan",
+      "minimum_required": 11,
+      "app_database_entries": 3,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "AC Monza",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "SSC Napoli",
+      "minimum_required": 11,
+      "app_database_entries": 4,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Parma Calcio",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "AS Roma",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "US Sassuolo",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Torino FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Udinese Calcio",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Serie A",
+      "club": "Venezia FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Angers SCO",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "AJ Auxerre",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Stade Brestois 29",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Le Havre AC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Le Mans FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "RC Lens",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "LOSC Lille",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "FC Lorient",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Olympique Lyonnais",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Olympique de Marseille",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "AS Monaco",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "OGC Nice",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Paris FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Paris Saint-Germain",
+      "minimum_required": 11,
+      "app_database_entries": 11,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Stade Rennais FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "RC Strasbourg Alsace",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "Toulouse FC",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    },
+    {
+      "league": "Ligue 1",
+      "club": "ESTAC Troyes",
+      "minimum_required": 11,
+      "app_database_entries": 0,
+      "verified_roster_count": 0,
+      "roster_complete": false,
+      "players": [],
+      "note": "Kader muss mit mindestens 11 einzeln belegten Spielern ergänzt werden."
+    }
+  ],
+  "current_player_entries_in_app": 146,
+  "entries_mapped_to_top_five_clubs": 134,
+  "entries_at_non_top_five_clubs": 12
+}

@@ -64,6 +64,35 @@ main{max-width:760px;padding:16px 16px 54px}
 #back{background:#1b2227;border:1px solid #303a40;color:#e9e7e1;border-radius:8px}.msg{color:var(--acc)}button,input{color:var(--fg);background:#1a2227;border-color:#303a40}input{background:#11181c}button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 @media(max-width:390px){main{padding-left:12px;padding-right:12px}.hub-hero{min-height:205px;padding:20px 16px}.hero-copy{max-width:70%}.hero-stats{gap:9px}.hero-stats span{font-size:8px}.t{height:184px;min-height:184px}.featured-tile{height:210px;min-height:210px}.tile-copy b{font-size:16px}.tile-copy span{font-size:9px}.tile-tag{font-size:6px}}
 
+
+/* Mode-specific miniature game previews: each tile reads like a tiny game screenshot. */
+.t{height:232px;min-height:232px;justify-content:flex-start;gap:0;border-radius:16px;background:#151b20}
+.t:before{background:var(--tile-bg,linear-gradient(145deg,#28353b,#14191d 78%))}.t:after{background:linear-gradient(180deg,#0b111400 0%,#0b111400 58%,#0b1114d9 100%)}
+.t .tile-copy{margin-top:auto;padding:0 12px 12px}.t .tile-copy b{font-size:16px}.t .tile-copy span{font-size:9px;line-height:1.35}.t .tile-index{z-index:4}.t .tile-tag{z-index:4}
+.mode-preview{position:absolute;left:8px;right:8px;top:37px;height:118px;padding:8px 9px;border:1px solid #ffffff20;border-radius:10px;background:linear-gradient(145deg,#28343bdf,#10161bea);overflow:hidden;box-shadow:0 5px 16px #0004;color:#f4f1e9}
+.pv-top{display:flex;justify-content:space-between;align-items:center;font-size:7px;letter-spacing:.13em;color:#d4c29a;font-weight:800}.pv-top i{font-style:normal;color:#a6afb1;font-size:6px;letter-spacing:.08em}
+.mini-face{display:inline-flex;position:relative;overflow:hidden;align-items:center;justify-content:center;flex:none;width:29px;height:37px;border-radius:6px;background:linear-gradient(145deg,#59646b,#252d33);border:1px solid #ffffff25;color:#ffffff80}.mini-face img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.mini-face b{font-size:9px;color:#ffffff90}.mini-face.large{width:43px;height:55px}.mini-face.small{width:22px;height:28px}.pv-caption{font-size:7px;color:#b9c1c2;margin-top:5px;text-align:center;letter-spacing:.04em}
+.pv-face-row,.pv-career,.pv-zoom,.pv-timer,.pv-clubquiz,.pv-country,.pv-awards{display:flex;align-items:center;gap:8px;margin-top:9px}.pv-blur{filter:blur(2px);opacity:.85}.pv-clues{display:flex;flex-direction:column;gap:4px;font-size:7px;color:#d5dcdb}.pv-clues b,.pv-clubquiz b,.pv-country b,.pv-zoom b{font-size:8px;color:#e3d1a7;letter-spacing:.07em}
+.pv-grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:104px;margin:8px auto 0}.pv-grid9 span{display:grid;place-items:center;height:20px;border:1px solid #ffffff20;border-radius:4px;background:#ffffff0b;font-size:10px}.pv-bingo{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:13px 15px 0;position:relative}.pv-bingo .mini-face{width:100%;height:39px}.pv-check{position:absolute;right:-5px;top:-7px;background:#a4bf79;color:#142017;border-radius:50%;font-size:11px;padding:2px 5px}
+.pv-groups{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}.pv-groups>div{background:#ffffff0b;border:1px solid #ffffff16;border-radius:5px;padding:4px}.pv-groups b{display:block;font-size:6px;letter-spacing:.08em;color:#e0cda4;margin-bottom:3px}.pv-groups>div>span{display:flex;gap:2px}.pv-groups .mini-face{width:19px;height:23px;border-radius:3px}
+.pv-career .mini-face{width:44px;height:57px}.pv-career>div{display:flex;flex-direction:column;gap:5px;font-size:7px;color:#cbd1d1}.pv-career b{font-size:8px;color:#e1cfa7}.pv-career strong{color:#d5e49a}
+.pv-pitch{margin:7px auto 0;width:90%;height:72px;padding:4px 8px;border:1px solid #ffffff2a;border-radius:7px;background:repeating-linear-gradient(0deg,#315943,#315943 15px,#37634b 16px,#37634b 17px);display:flex;flex-direction:column;justify-content:space-between}.pv-pitch>div{display:flex;justify-content:space-around}.pv-pitch .mini-face{width:16px;height:18px;border-radius:50%;border:1px solid #ffffffaa;background:#d6d1bc}.pv-pitch .mini-face img{object-position:50% 12%}.pv-pitch .missing{outline:2px solid #d6c18d;background:#756444}.pv-duel{display:flex;align-items:center;justify-content:space-evenly;margin-top:10px}.pv-duel>div:not(.pv-vs){display:flex;align-items:center;flex-direction:column;gap:3px}.pv-duel b{font-size:6px;color:#b8c0c2}.pv-duel strong{font-size:10px;color:#d8c99e}.pv-vs{font-size:8px;font-weight:800;color:#9da6a8}
+.pv-quiz-photos,.pv-odd{display:flex;justify-content:center;gap:7px;margin:12px auto 8px}.pv-quiz-photos .mini-face{width:37px;height:48px}.pv-answer-row{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}.pv-answer-row span,.pv-clubquiz span,.pv-country span{font-size:6px;padding:4px 5px;border:1px solid #ffffff1e;border-radius:4px;background:#ffffff09;color:#d3d8d6}.pv-answer-row .selected,.pv-clubquiz .selected,.pv-country .selected{background:#c6ad7a;color:#1b201d;border-color:#c6ad7a}
+.pv-zoom{justify-content:center}.pv-zoom>div{display:flex;flex-direction:column;gap:5px}.pv-zoom span{font-size:6px;color:#aeb8b8}.pv-zoom strong{font-size:10px;color:#d5c69c;letter-spacing:.1em}.pv-versus{display:flex;align-items:center;justify-content:space-evenly;margin-top:10px}.pv-versus>div{display:flex;flex-direction:column;align-items:center;gap:4px}.pv-versus b{font-size:7px;color:#c6ad7a}.pv-versus strong{font-size:11px}.pv-versus span{font-size:6px;color:#9da7a9}.pv-clue-card{margin:9px 5px 0;padding:7px 9px;border-radius:7px;background:#ffffff0a;display:flex;flex-direction:column;gap:4px;font-size:7px;color:#cbd2d1}.pv-clue-card>b{font-size:8px;color:#d7c69d}.pv-clue-card>div{display:flex;align-items:center;gap:5px;color:#e5e8e4}
+.pv-wordle{display:flex;justify-content:center;gap:3px;margin:14px auto 8px}.pv-wordle span{display:grid;place-items:center;width:20px;height:23px;border:1px solid #ffffff35;border-radius:3px;font-size:9px;font-weight:800}.pv-wordle .hit{background:#587b5d;border-color:#587b5d}.pv-wordle .near{background:#9b8050;border-color:#9b8050}.pv-timer{margin-top:9px;justify-content:space-around}.pv-timer>strong{font:800 22px 'Barlow Condensed';color:#e4d3a9}.pv-timer>div{display:flex;flex-direction:column;gap:3px;font-size:6px;color:#c7cfcd}.pv-timer>div b{font-size:7px;color:#e0cda4}.pv-timer .mini-face{width:31px;height:42px}
+.pv-ranking{margin-top:7px;display:flex;flex-direction:column;gap:3px}.pv-ranking>div{display:flex;align-items:center;gap:5px;height:22px;padding:2px 5px;background:#ffffff09;border-radius:4px}.pv-ranking>div>b{font-size:8px;color:#d5c49b}.pv-ranking .mini-face{width:16px;height:18px;border-radius:3px}.pv-ranking span{font-size:6px;color:#c1c9c8;flex:1}.pv-ranking strong{font-size:7px;color:#e4d3a9}
+.pv-clubquiz .mini-face,.pv-country .mini-face{width:42px;height:55px}.pv-clubquiz>div,.pv-country>div{display:flex;flex-direction:column;gap:4px;flex:1}.pv-odd{gap:7px;margin-top:15px}.pv-odd .mini-face{width:39px;height:49px}.pv-odd .odd-selected{outline:2px solid #d4bd87;outline-offset:2px}.pv-world{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}.pv-world>strong,.pv-awards>strong{font-size:34px}.pv-world>div,.pv-awards>div{display:flex;flex-direction:column;gap:5px}.pv-world b,.pv-awards b{font-size:9px;letter-spacing:.12em;color:#e2d0a6}.pv-world span,.pv-awards span{font-size:7px;color:#c1c9c8}.pv-world small{font-size:10px}.pv-awards .mini-face{width:35px;height:46px}
+.featured-tile{height:250px;min-height:250px}.featured-tile .mode-preview{height:137px;left:12px;right:12px;top:39px}.featured-tile .tile-copy{max-width:100%;padding-bottom:12px}.featured-tile .tile-copy b{font-size:19px}
+@media(max-width:390px){.t{height:224px;min-height:224px}.mode-preview{height:111px;left:6px;right:6px;padding:7px}.featured-tile{height:242px;min-height:242px}.featured-tile .mode-preview{height:128px}}
+
+
+.pv-career-line{display:flex;align-items:center;justify-content:space-around;gap:3px;padding:12px 4px;min-height:110px}
+.pv-career-line>div{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.pv-career-line>div>b{font-size:9px;letter-spacing:.08em;color:var(--mute)}
+.pv-career-line>strong{font-size:17px;color:var(--acc)}
+.pv-career-line .mini-face{width:46px;height:54px;border-radius:12px;overflow:hidden;background:#303742;display:grid;place-items:center}
+.pv-career-line .mini-face img{width:100%;height:100%;object-fit:cover}
+
 </style></head><body><main id="app"></main><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
 Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
@@ -121,12 +150,43 @@ Julián Álvarez|Argentinien|Atlético|Sturm|2000|River Plate,Man City
 Victor Osimhen|Nigeria|Galatasaray|Sturm|1998|Wolfsburg,Lille,Napoli
 Son Heung-min|Südkorea|Los Angeles FC|Sturm|1992|Hamburg,Leverkusen,Tottenham
 Leon Goretzka|Deutschland|Aston Villa|Mittelfeld|1995|Bochum,Schalke,Bayern
-Gabriel Martinelli|Brasilien|Al-Hilal|Sturm|2001|Arsenal||Gabriel_Martinelli`;
-const P=RAW.split('\n').map(l=>{const[n,c,club,pos,y,old,,w]=l.split('|');const o=l.split('|');return{n,c,club,pos,y:+y,path:[...(old?old.split(','):[]),club],w:(o.length>6?o[o.length-1]:'')||n.replace(/ /g,'_')}});
+Gabriel Martinelli|Brasilien|Al-Hilal|Sturm|2001|Arsenal||Gabriel_Martinelli
+Neymar|Brasilien|Santos|Sturm|1992|Barcelona,Paris Saint-Germain,Al-Hilal,Santos`;
+const P=RAW.split('\n').map(l=>{const[n,c,club,pos,y,old,,w]=l.split('|');const o=l.split('|');return{n,c,club,pos,y:+y,path:[...new Set([...(old?old.split(','):[]),club])],w:(o.length>6?o[o.length-1]:'')||n.replace(/ /g,'_')}});
 // Sommertransfers 2026, Ablöse in Mio. Pfund (Football365, 04.09.2026)
 const FEES=[['Enzo Fernández',125],['Morgan Rogers',117],['Elliot Anderson',116],['Yan Diomande',107],['Bradley Barcola',106],['Sandro Tonali',92.5],['Mateus Fernandes',85],['Ayyoub Bouaddi',81],['Bruno Guimarães',75],['Anthony Gordon',69.3],['Carlos Baleba',65],['Gonçalo Ramos',63.7],['Iliman Ndiaye',60],['Crysencio Summerville',55],['Jan Paul van Hecke',52],['Tijjani Reijnders',52.3]];
-const WM=[['Wer wurde 2026 Weltmeister?','Spanien','Argentinien','Frankreich','England'],['Wie endete das WM-Finale 2026?','1:0 für Spanien','2:1 für Spanien','1:0 für Argentinien','3:2 für Spanien'],['Wer gewann den Goldenen Schuh?','Mbappé','Messi','Haaland','Kane'],['Wie viele Tore schoss der Torschützenkönig?','10','8','7','12'],['Wer bekam den Goldenen Ball?','Rodri','Messi','Yamal','Mbappé'],['Wer war bester Torwart der WM?','Unai Simón','Emiliano Martínez','Courtois','Neuer'],['Wer war bester junger Spieler?','Pau Cubarsí','Lamine Yamal','Arda Güler','Diomande'],['Wer wurde WM-Vierter?','Frankreich','England','Brasilien','Portugal']];
-const TITEL=[['Wer gewann den Ballon d’Or 2026?','Harry Kane','Mbappé','Lamine Yamal','Messi'],['Wer wurde 2026 Zweiter beim Ballon d’Or?','Mbappé','Lamine Yamal','Messi','Rodri'],['Wer gewann den Ballon d’Or Féminin 2026?','Alexia Putellas','Aitana Bonmatí','Ewa Pajor','Khadija Shaw'],['Wo fand die Ballon-d’Or-Gala 2026 statt?','London','Paris','Madrid','Zürich'],['Wer bekam 2026 den Sócrates-Preis?','Bukayo Saka','Vinícius Júnior','Marcus Rashford','Son Heung-min'],['Wer gewann den Ballon d’Or 2025?','Ousmane Dembélé','Lamine Yamal','Vitinha','Salah'],['Wer gewann den Ballon d’Or 2024?','Rodri','Vinícius Júnior','Bellingham','Carvajal'],['Wie oft hat Messi den Ballon d’Or gewonnen?','8','7','6','9']];
+const WM=[
+['Wer wurde 2014 Weltmeister?','Deutschland','Argentinien','Brasilien','Niederlande'],
+['Wer wurde 2010 Weltmeister?','Spanien','Niederlande','Deutschland','Uruguay'],
+['Wer gewann die WM 2006?','Italien','Frankreich','Deutschland','Brasilien'],
+['Wer gewann die WM 2002?','Brasilien','Deutschland','Türkei','Südkorea'],
+['Wer wurde 1998 Weltmeister?','Frankreich','Brasilien','Kroatien','Italien'],
+['Wer gewann die WM 1990?','Westdeutschland','Argentinien','Italien','Brasilien'],
+['Wer gewann die WM 1986?','Argentinien','Westdeutschland','Frankreich','Brasilien'],
+['Wer wurde 1970 Weltmeister?','Brasilien','Italien','England','Uruguay'],
+['Wer gewann das WM-Finale 1954?','Westdeutschland','Ungarn','Österreich','Brasilien'],
+['Wer gewann die WM 1966?','England','Westdeutschland','Portugal','Brasilien'],
+['Wer erzielte das Siegtor im WM-Finale 2014?','Mario Götze','Miroslav Klose','Thomas Müller','André Schürrle'],
+['Wer gewann den Goldenen Ball der WM 2022?','Lionel Messi','Kylian Mbappé','Luka Modrić','Antoine Griezmann'],
+['Welches Land gewann bisher die meisten Männer-Weltmeisterschaften?','Brasilien','Deutschland','Italien','Argentinien'],
+['Wer schoss im WM-Finale 1998 zwei Tore?','Zinédine Zidane','Thierry Henry','David Trezeguet','Didier Deschamps']
+];
+const TITEL=[
+['Wer gewann den Ballon d’Or 2005?','Ronaldinho','Frank Lampard','Steven Gerrard','Samuel Eto’o'],
+['Wer gewann den Ballon d’Or 2006?','Fabio Cannavaro','Zinédine Zidane','Ronaldinho','Thierry Henry'],
+['Wer gewann den Ballon d’Or 2007?','Kaká','Cristiano Ronaldo','Lionel Messi','Didier Drogba'],
+['Wer gewann den Ballon d’Or 2008?','Cristiano Ronaldo','Lionel Messi','Fernando Torres','Xavi'],
+['Wer gewann den Ballon d’Or 2009?','Lionel Messi','Cristiano Ronaldo','Andrés Iniesta','Xavi'],
+['Wer gewann den Ballon d’Or 2018?','Luka Modrić','Cristiano Ronaldo','Antoine Griezmann','Kylian Mbappé'],
+['Wer gewann den Ballon d’Or 2022?','Karim Benzema','Sadio Mané','Kevin De Bruyne','Robert Lewandowski'],
+['Wer gewann den Ballon d’Or 2023?','Lionel Messi','Erling Haaland','Kylian Mbappé','Kevin De Bruyne'],
+['Wer gewann den Ballon d’Or 2024?','Rodri','Vinícius Júnior','Jude Bellingham','Dani Carvajal'],
+['Wer gewann den Ballon d’Or 2025?','Ousmane Dembélé','Lamine Yamal','Vitinha','Mohamed Salah'],
+['Wie oft gewann Lionel Messi den Ballon d’Or?','8','7','6','9'],
+['Wie oft gewann Cristiano Ronaldo den Ballon d’Or?','5','4','6','7'],
+['Wer war der erste Ballon-d’Or-Gewinner 1956?','Stanley Matthews','Alfredo Di Stéfano','Ferenc Puskás','Raymond Kopa'],
+['Welcher Spieler gewann den Ballon d’Or dreimal in Folge von 1971 bis 1973?','Johan Cruyff','Michel Platini','Marco van Basten','Franz Beckenbauer']
+];
 // Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const MORE=`Gavi|Spanien|Barcelona|Mittelfeld|2004|||Gavi_(footballer)
 Frenkie de Jong|Niederlande|Barcelona|Mittelfeld|1997|Ajax
@@ -250,12 +310,118 @@ Sergio Agüero|Argentinien|Sturm|1988|Independiente,Atlético,Man City,Barcelona
 Pelé|Brasilien|Sturm|1940|Santos,New York Cosmos
 Diego Maradona|Argentinien|Sturm|1960|Boca Juniors,Barcelona,Napoli,Sevilla
 Johan Cruyff|Niederlande|Sturm|1947|Ajax,Barcelona,Feyenoord
-Mesut Özil|Deutschland|Mittelfeld|1988|Schalke,Werder Bremen,Real Madrid,Arsenal,Fenerbahçe`;
+Mesut Özil|Deutschland|Mittelfeld|1988|Schalke,Werder Bremen,Real Madrid,Arsenal,Fenerbahçe
+George Best|Nordirland|Sturm|1946|Manchester United
+Eusébio|Portugal|Sturm|1942|Benfica
+Ferenc Puskás|Ungarn|Sturm|1927|Real Madrid
+Alfredo Di Stéfano|Argentinien|Sturm|1926|Real Madrid
+Bobby Charlton|England|Mittelfeld|1937|Manchester United
+Lev Yashin|Sowjetunion|Tor|1929|Dynamo Moskau
+Gerd Müller|Deutschland|Sturm|1945|Bayern München
+Bobby Moore|England|Abwehr|1941|West Ham United
+Zico|Brasilien|Mittelfeld|1953|Flamengo,Udinese
+Romário|Brasilien|Sturm|1966|PSV,Barcelona
+Rivaldo|Brasilien|Mittelfeld|1972|Barcelona,Milan
+Cafu|Brasilien|Abwehr|1970|Roma,Milan
+Roberto Carlos|Brasilien|Abwehr|1973|Real Madrid,Fenerbahçe
+David Villa|Spanien|Sturm|1981|Valencia,Barcelona,Atlético Madrid
+Fernando Torres|Spanien|Sturm|1984|Liverpool,Chelsea,Atlético Madrid
+Gerard Piqué|Spanien|Abwehr|1987|Manchester United,Barcelona
+David Silva|Spanien|Mittelfeld|1986|Manchester City,Real Sociedad
+Cesc Fàbregas|Spanien|Mittelfeld|1987|Arsenal,Barcelona,Chelsea,Monaco
+Petr Čech|Tschechien|Tor|1982|Chelsea,Arsenal
+John Terry|England|Abwehr|1980|Chelsea,Aston Villa
+Rio Ferdinand|England|Abwehr|1978|Leeds United,Manchester United
+Paul Scholes|England|Mittelfeld|1974|Manchester United
+Patrick Vieira|Frankreich|Mittelfeld|1976|Arsenal,Inter,Manchester City
+Dennis Bergkamp|Niederlande|Sturm|1969|Ajax,Inter,Arsenal
+Ruud van Nistelrooy|Niederlande|Sturm|1976|PSV,Manchester United,Real Madrid
+Clarence Seedorf|Niederlande|Mittelfeld|1976|Ajax,Real Madrid,Milan
+Alessandro Del Piero|Italien|Sturm|1974|Juventus,Sydney FC
+Gennaro Gattuso|Italien|Mittelfeld|1978|Milan,Napoli
+Hernán Crespo|Argentinien|Sturm|1975|Parma,Inter,Chelsea
+Juan Román Riquelme|Argentinien|Mittelfeld|1978|Barcelona,Villarreal,Boca Juniors
+Diego Forlán|Uruguay|Sturm|1979|Manchester United,Villarreal,Atlético Madrid
+George Weah|Liberia|Sturm|1966|Monaco,PSG,Milan
+Hristo Stoichkov|Bulgarien|Sturm|1966|Barcelona,Parma
+Pavel Nedvěd|Tschechien|Mittelfeld|1972|Lazio,Juventus
+Andriy Shevchenko|Ukraine|Sturm|1976|Milan,Chelsea
+Michael Owen|England|Sturm|1979|Liverpool,Real Madrid,Newcastle,Manchester United
+Ruud Gullit|Niederlande|Mittelfeld|1962|Milan,Chelsea
+Marco van Basten|Niederlande|Sturm|1964|Ajax,Milan
+Lothar Matthäus|Deutschland|Mittelfeld|1961|Inter,Bayern,New York MetroStars
+Roberto Baggio|Italien|Sturm|1967|Juventus,Milan,Inter,Bologna
+Rui Costa|Portugal|Mittelfeld|1972|Fiorentina,Milan,Benfica
+Davor Šuker|Kroatien|Sturm|1968|Sevilla,Real Madrid,Arsenal
+Gaizka Mendieta|Spanien|Mittelfeld|1974|Valencia,Lazio
+Roy Keane|Irland|Mittelfeld|1971|Manchester United
+Eric Cantona|Frankreich|Sturm|1966|Leeds,Manchester United
+Yaya Touré|Elfenbeinküste|Mittelfeld|1983|Barcelona,Manchester City
+Jay-Jay Okocha|Nigeria|Mittelfeld|1973|Eintracht Frankfurt,Fenerbahçe,PSG
+Nwankwo Kanu|Nigeria|Sturm|1976|Ajax,Arsenal,West Brom
+Shinji Kagawa|Japan|Mittelfeld|1989|Borussia Dortmund,Manchester United
+Park Ji-sung|Südkorea|Mittelfeld|1981|PSV,Manchester United
+Socrates|Brasilien|Mittelfeld|1954|Corinthians,Fiorentina
+Zizinho|Brasilien|Mittelfeld|1921|Flamengo,Bangu
+Gheorghe Hagi|Rumänien|Mittelfeld|1965|Real Madrid,Barcelona,Galatasaray
+Juninho Pernambucano|Brasilien|Mittelfeld|1975|Lyon
+Claude Makélélé|Frankreich|Mittelfeld|1973|Real Madrid,Chelsea,PSG
+Fernando Redondo|Argentinien|Mittelfeld|1969|Real Madrid,Milan
+Javier Zanetti|Argentinien|Abwehr|1973|Inter
+César Rodríguez|Spanien|Sturm|1920|Barcelona
+Raymond Kopa|Frankreich|Mittelfeld|1931|Reims,Real Madrid
+Stanley Matthews|England|Sturm|1915|Blackpool,Stoke City
+Kenny Dalglish|Schottland|Sturm|1951|Celtic,Liverpool
+Ian Rush|Wales|Sturm|1961|Liverpool,Juventus
+Alan Shearer|England|Sturm|1970|Blackburn,Newcastle
+Peter Schmeichel|Dänemark|Tor|1963|Manchester United,Manchester City
+Oliver Kahn|Deutschland|Tor|1969|Karlsruher SC,Bayern
+Sepp Maier|Deutschland|Tor|1944|Bayern München
+Rudi Völler|Deutschland|Sturm|1960|Roma,Marseille
+Jürgen Klinsmann|Deutschland|Sturm|1964|Inter,Tottenham,Bayern
+Michael Ballack|Deutschland|Mittelfeld|1976|Bayern,Chelsea
+David Trezeguet|Frankreich|Sturm|1977|Monaco,Juventus
+Lilian Thuram|Frankreich|Abwehr|1972|Parma,Juventus,Barcelona
+Fabien Barthez|Frankreich|Tor|1971|Monaco,Manchester United
+Garrincha|Brasilien|Sturm|1933|Botafogo,Corinthians
+Jairzinho|Brasilien|Sturm|1944|Botafogo,Marseille
+Sócrates|Brasilien|Mittelfeld|1954|Botafogo,Corinthians,Fiorentina
+Falcão|Brasilien|Mittelfeld|1953|Internacional,Roma
+Rivelino|Brasilien|Mittelfeld|1946|Corinthians,Fluminense
+Tostão|Brasilien|Sturm|1947|Cruzeiro
+Gabriel Batistuta|Argentinien|Sturm|1969|Fiorentina,Roma
+Juan Sebastián Verón|Argentinien|Mittelfeld|1975|Lazio,Manchester United,Inter Mailand,Estudiantes
+Mario Kempes|Argentinien|Sturm|1954|Valencia,River Plate
+Enzo Francescoli|Uruguay|Sturm|1961|River Plate,Marseille
+Carlos Valderrama|Kolumbien|Mittelfeld|1961|Montpellier,Tampa Bay Mutiny
+Rogério Ceni|Brasilien|Tor|1973|São Paulo
+Dino Zoff|Italien|Tor|1942|Napoli,Juventus
+Franco Baresi|Italien|Abwehr|1960|AC Mailand
+Alessandro Nesta|Italien|Abwehr|1976|Lazio,AC Mailand
+Gianluca Vialli|Italien|Sturm|1964|Sampdoria,Juventus,Chelsea
+Roberto Mancini|Italien|Sturm|1964|Sampdoria,Lazio
+Paul Gascoigne|England|Mittelfeld|1967|Tottenham Hotspur,Lazio,Rangers
+Gordon Banks|England|Tor|1937|Leicester City,Stoke City
+Peter Shilton|England|Tor|1949|Leicester City,Nottingham Forest
+Gary Lineker|England|Sturm|1960|Leicester City,Barcelona,Tottenham Hotspur
+Michel Platini|Frankreich|Mittelfeld|1955|Nancy,Saint-Étienne,Juventus
+Just Fontaine|Frankreich|Sturm|1933|Nice,Reims
+Jean-Pierre Papin|Frankreich|Sturm|1963|Marseille,AC Mailand,Bayern München
+Zvonimir Boban|Kroatien|Mittelfeld|1968|AC Mailand
+Oleg Blokhin|Ukraine|Sturm|1952|Dynamo Kiew
+Abby Wambach|USA|Sturm|1980|Washington Freedom,Western New York Flash
+Mia Hamm|USA|Sturm|1972|Washington Freedom
+Birgit Prinz|Deutschland|Sturm|1977|1. FFC Frankfurt,Carolina Courage
+Homare Sawa|Japan|Mittelfeld|1978|INAC Kobe Leonessa
+Christine Sinclair|Kanada|Sturm|1983|Portland Thorns
+Carli Lloyd|USA|Mittelfeld|1982|Houston Dash
+Formiga|Brasilien|Mittelfeld|1978|Paris Saint-Germain,Saad
+Hope Solo|USA|Tor|1981|Seattle Reign`;
 const FULL={Bayern:'FC Bayern München',Barcelona:'FC Barcelona','Man City':'Manchester City','Man United':'Manchester United',Dortmund:'Borussia Dortmund',PSG:'Paris Saint-Germain',Arsenal:'FC Arsenal',Liverpool:'FC Liverpool',Chelsea:'FC Chelsea',Tottenham:'Tottenham Hotspur',Inter:'Inter Mailand',Milan:'AC Mailand',Napoli:'SSC Neapel',Juventus:'Juventus Turin',Atlético:'Atlético Madrid',Roma:'AS Rom',Leipzig:'RB Leipzig',Leverkusen:'Bayer 04 Leverkusen',Stuttgart:'VfB Stuttgart',Schalke:'FC Schalke 04',Monaco:'AS Monaco',Porto:'FC Porto',Sporting:'Sporting Lissabon',Benfica:'Benfica Lissabon',Ajax:'Ajax Amsterdam',Newcastle:'Newcastle United',Gladbach:'Borussia Mönchengladbach',Salzburg:'RB Salzburg',Athletic:'Athletic Bilbao'};
 const full=c=>FULL[c]||c;
 P.forEach(p=>{p.club=full(p.club);p.path=p.path.map(full)});
-MORE.split('\n').forEach(l=>{const a=l.split('|'),club=full(a[2]);P.push({n:a[0],c:a[1],club,pos:a[3],y:+a[4],path:[...(a[5]?a[5].split(',').map(full):[]),club],w:a.length>6&&a[a.length-1]?a[a.length-1]:a[0].replace(/ /g,'_')})});
-const LEG=LEGENDS.split('\n').map(l=>{const[n,c,pos,y,old,w]=l.split('|');return{n,c,pos,y:+y,club:'Karriereende',path:old.split(',').map(full),w:w||n.replace(/ /g,'_'),legend:true}});
+MORE.split('\n').forEach(l=>{const a=l.split('|'),club=full(a[2]);P.push({n:a[0],c:a[1],club,pos:a[3],y:+a[4],path:[...new Set([...(a[5]?a[5].split(',').map(full):[]),club])],w:a.length>6&&a[a.length-1]?a[a.length-1]:a[0].replace(/ /g,'_')})});
+const LEG=LEGENDS.split('\n').map(l=>{const[n,c,pos,y,old,w]=l.split('|');return{n,c,pos,y:+y,club:'Karriereende',path:[...new Set(old.split(',').map(full))],w:w||n.replace(/ /g,'_'),legend:true}});
 const ALL=[...P,...LEG];
 const WINNERS=['Michael Owen','Ronaldo Nazário','Pavel Nedvěd','Andriy Shevchenko','Ronaldinho','Fabio Cannavaro','Kaká','Cristiano Ronaldo','Lionel Messi','Luka Modrić','Karim Benzema','Rodri','Ousmane Dembélé','Harry Kane'];
 const LINEUPS=[['Deutschland, WM-Finale 2014','Neuer,Lahm,Boateng,Hummels,Höwedes,Kramer,Schweinsteiger,Müller,Kroos,Özil,Klose'],['Spanien, WM-Finale 2010','Casillas,Ramos,Piqué,Puyol,Capdevila,Busquets,Alonso,Iniesta,Xavi,Pedro,Villa'],['Argentinien, WM-Finale 2022','Martínez,Molina,Romero,Otamendi,Tagliafico,De Paul,Fernández,Mac Allister,Messi,Álvarez,Di María'],['FC Bayern München, CL-Finale 2013','Neuer,Lahm,Boateng,Dante,Alaba,Martínez,Schweinsteiger,Robben,Müller,Ribéry,Mandžukić'],['FC Liverpool, CL-Finale 2019','Alisson,Alexander-Arnold,Matip,Van Dijk,Robertson,Henderson,Fabinho,Wijnaldum,Salah,Firmino,Mané']];
@@ -263,7 +429,7 @@ const LINEUPS=[['Deutschland, WM-Finale 2014','Neuer,Lahm,Boateng,Hummels,Höwed
 const app=document.getElementById('app'),$=s=>app.querySelector(s);
 const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},one=a=>a[rnd(a.length)];
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[øØ]/g,'o').replace(/ı/g,'i').replace(/[łŁ]/g,'l').replace(/[đĐ]/g,'d').replace(/ß/g,'ss').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const ALIAS={cr7:'Cristiano Ronaldo',cristiano:'Cristiano Ronaldo',r9:'Ronaldo Nazário',dinho:'Ronaldinho',lm10:'Lionel Messi','la pulga':'Lionel Messi',kdb:'Kevin De Bruyne',vini:'Vinícius Júnior','vini jr':'Vinícius Júnior',taa:'Trent Alexander-Arnold',trent:'Trent Alexander-Arnold',lewa:'Robert Lewandowski',lewy:'Robert Lewandowski',kvara:'Khvicha Kvaratskhelia',zlatan:'Zlatan Ibrahimović',ibra:'Zlatan Ibrahimović',zizou:'Zinédine Zidane',vvd:'Virgil van Dijk',mbappe:'Kylian Mbappé',haland:'Erling Haaland',donnaruma:'Gianluigi Donnarumma',sonny:'Son Heung-min',son:'Son Heung-min'};
+const ALIAS={cr7:'Cristiano Ronaldo',cristiano:'Cristiano Ronaldo',r9:'Ronaldo Nazário',dinho:'Ronaldinho',lm10:'Lionel Messi','la pulga':'Lionel Messi',kdb:'Kevin De Bruyne',vini:'Vinícius Júnior','vini jr':'Vinícius Júnior',taa:'Trent Alexander-Arnold',trent:'Trent Alexander-Arnold',lewa:'Robert Lewandowski',lewy:'Robert Lewandowski',kvara:'Khvicha Kvaratskhelia',zlatan:'Zlatan Ibrahimović',ibra:'Zlatan Ibrahimović',zizou:'Zinédine Zidane',vvd:'Virgil van Dijk',mbappe:'Kylian Mbappé',haland:'Erling Haaland',donnaruma:'Gianluigi Donnarumma',sonny:'Son Heung-min',son:'Son Heung-min','neymar jr':'Neymar',ney:'Neymar'};
 function find(text){const q=norm(text);if(!q)return[];if(ALIAS[q])return ALL.filter(p=>p.n===ALIAS[q]);
   const full=ALL.filter(p=>norm(p.n)===q);if(full.length)return full;
   const word=ALL.filter(p=>{const w=norm(p.n).split(' ');return w.includes(q)||w.slice(1).join(' ')===q});if(word.length)return word;
@@ -399,6 +565,57 @@ function toplist(){const got=new Set();let lives=5;screen(`<h2>Nenne 10 Ballon-d
   const i=$('input'),go=()=>{const q=norm(i.value);if(!q)return;i.value='';const w=WINNERS.find(w=>!got.has(w)&&is(w,q));
     if(w){got.add(w);$('#list').children[got.size-1].textContent=w;say('Treffer.');score(got.size)}else{lives--;say('Nicht dabei.');$('#t').textContent=lives+' Fehler übrig'}
     if(got.size===10||!lives){i.disabled=$('#go').disabled=true;say(`${got.size} von 10. Alle: ${WINNERS.join(', ')}`);again()}};$('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
+
+// Historische und aktuelle Fragen bewusst mischen: jede Runde wechselt die Ära.
+
+function careerArchiveChallenge(){
+ let round=0,points=0,streak=0;
+ const pool=ALL.filter(p=>p.path&&p.path.length>1);
+ const next=()=>{
+  if(round===12){screen(`<div class="result-score"><strong>${points}</strong><span>von 12 Punkten</span><p>Beste Serie: ${streak}</p></div><h3>Karriere-Archiv abgeschlossen</h3>`);score(points);again();return}
+  const p=one(pool);
+  const history=p.legend?p.path:p.path.slice(0,-1);
+  const answer=one(history);
+  const all=[...new Set(ALL.flatMap(x=>x.path).filter(Boolean))];
+  const opts=options(answer,all);
+  screen(`<div class="challenge-head"><span>KARRIERE-ARCHIV · RUNDE ${round+1}/12</span><b>${points} PUNKTE</b></div><div class="face-stage"><div class="ph big"></div><p class="cr"></p></div><h2>Bei welchem Verein spielte ${p.n}?</h2><p class="m">${p.legend?'LEGENDEN-ARCHIV':'KARRIERESTATION · NICHT NUR DER AKTUELLE VEREIN'}</p><div class="g">${opts.map(x=>`<button>${x}</button>`).join('')}</div><p class="m">Serie: ${streak}</p>`);
+  photo($('.ph'),p);
+  const bs=[...app.querySelectorAll('.g button')];
+  bs.forEach(b=>b.onclick=()=>{
+   bs.forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});
+   if(b.textContent===answer){points++;streak++;say('Richtig – diese Station gehört zur Karriere.')}
+   else{streak=0;b.classList.add('bad');say(`Richtig wäre ${answer} gewesen.`)}
+   round++;const id=run;setTimeout(()=>id===run&&next(),900);
+  });
+ };
+ next();
+}
+
+function historyChallenge(){
+ let round=0,points=0,streak=0;
+ const next=()=>{
+  if(round===12){screen(`<div class="result-score"><strong>${points}</strong><span>von 12 Punkten</span><p>Beste Serie: ${streak}</p></div><h3>Fußball-Zeitreise beendet</h3>`);score(points);again();return}
+  const pool=round%2===0?LEG:P;
+  const p=one(pool);
+  const type=round%4;
+  let question,answer,choices;
+  if(type===0){question=`Aus welchem Land stammt ${p.n}?`;answer=p.c;choices=uniq('c')}
+  else if(type===1){const club=one(p.path.length?p.path:[p.club]);question=p.legend?`Für welchen Verein spielte ${p.n}?`:`Bei welchem Verein spielt(e) ${p.n}?`;answer=club;choices=[...new Set(ALL.flatMap(x=>x.path).concat(ALL.map(x=>x.club)).filter(Boolean))]}
+  else if(type===2){question=`Auf welcher Position spielte ${p.n}?`;answer=p.pos;choices=uniq('pos')}
+  else {const decade=Math.floor(p.y/10)*10;question=`In welchem Jahrzehnt wurde ${p.n} geboren?`;answer=`${decade}er`;choices=[...new Set(ALL.map(x=>`${Math.floor(x.y/10)*10}er`))]}
+  const opts=options(answer,choices);
+  screen(`<div class="challenge-head"><span>ZEITREISE · RUNDE ${round+1} / 12</span><b>${points} PUNKTE</b></div><div class="face-stage"><div class="ph big"></div><p class="cr"></p></div><h2>${question}</h2><div class="g">${opts.map(x=>`<button>${x}</button>`).join('')}</div><p class="m">Serie: ${streak} · ${p.legend?'FUSSBALLGESCHICHTE':'GEGENWART'}</p>`);
+  photo($('.ph'),p);
+  const bs=[...app.querySelectorAll('.g button')];
+  bs.forEach(b=>b.onclick=()=>{
+   bs.forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});
+   if(b.textContent===answer){points++;streak++;say('Richtig.');}
+   else{streak=0;b.classList.add('bad');say(`Richtig wäre ${answer} gewesen.`);}
+   round++;const id=run;setTimeout(()=>id===run&&next(),900);
+  });
+ };
+ next();
+}
 const GAMES=[
 ['Wer ist das?','Unscharfes Foto und Hinweise, acht Versuche.',whoareya],
 ['Fußball-Grid','Fülle 3 × 3 Felder mit Verein und Nationalität.',grid],
@@ -419,12 +636,44 @@ const GAMES=[
 ['Länder-Quiz','12 Runden: Ordne Spieler ihrer Nationalmannschaft zu.',()=>attributeChallenge('c')],
 ['Der Außenseiter','Einer passt nicht dazu.',odd],
 ['WM-2026-Quiz','Alles rund um das Turnier.',fixed(WM)],
-['Titel und Preise','Ballon d’Or und mehr.',fixed(TITEL)]];
+['Ballon d’Or & Rekorde','Auszeichnungen und Rekorde aus mehreren Jahrzehnten.',fixed(TITEL)],
+['Fußball-Zeitreise','12 gemischte Fragen aus Gegenwart und Fußballgeschichte.',historyChallenge],
+['Karriere-Archiv','Erkenne frühere Vereine von aktiven Spielern und Legenden.',careerArchiveChallenge]];
 function start(g){run++;clearInterval(timer);cur=g;g[2]();window.scrollTo(0,0)}
+function miniFace(name,cls=''){const p=ALL.find(x=>x.n===name);const initials=(p?p.n:name).split(' ').map(x=>x[0]).join('');return `<span class="mini-face ${cls}" data-player="${p?p.n:name}"><b>${initials}</b></span>`}
+function modePreview(i){
+ if(i===21)return `<div class="mode-preview preview-21"><div class="pv-top"><span>KARRIERE-ARCHIV</span><i>VEREINSWECHSEL</i></div><div class="pv-career-line"><div>${miniFace('Kylian Mbappé')}<b>MONACO</b></div><strong>→</strong><div>${miniFace('Kylian Mbappé')}<b>PSG</b></div><strong>→</strong><div>${miniFace('Kylian Mbappé')}<b>REAL MADRID</b></div></div><div class="pv-caption">Frühere Stationen erkennen · 12 Runden</div></div>`;
+ if(i===20)return `<div class="mode-preview preview-20"><div class="pv-top"><span>FUSSBALL-ZEITREISE</span><i>LEGENDEN × HEUTE</i></div><div class="pv-ranking"><div><b>01</b><span data-player="Pelé"></span><span>PELE · BRASILIEN</span><strong>1958</strong></div><div><b>02</b><span data-player="Lionel Messi"></span><span>MESSI · ARGENTINIEN</span><strong>2022</strong></div><div><b>03</b><span data-player="Neymar"></span><span>NEYMAR · SANTOS</span><strong>2026</strong></div></div><div class="pv-caption">12 Fragen · mehrere Fußball-Epochen</div></div>`;
+ const names=['Kylian Mbappé','Lamine Yamal','Jude Bellingham','Erling Haaland','Cristiano Ronaldo','Lionel Messi','Jamal Musiala','Vinícius Júnior','Harry Kane','Karim Adeyemi','Pedri','Ronaldinho','Bukayo Saka','Florian Wirtz','Zinédine Zidane','Kaká','Nico Williams','Toni Kroos','Thierry Henry','Kevin De Bruyne'];
+ const f=(n,c='')=>miniFace(names[n%names.length],c);
+ const wrap=(tag,body)=>`<div class="pv-top"><span>${tag}</span><i>ANSTOSS LIVE</i></div>${body}`;
+ const cases=[
+  wrap('FOTO-RÄTSEL',`<div class="pv-face-row"><div class="pv-blur">${f(0,'large')}</div><div class="pv-clues"><b>WER IST DAS?</b><span>🇫🇷 Frankreich</span><span>Real Madrid</span><span>8 Hinweise</span></div>${f(1)}</div>`),
+  wrap('3 × 3 CHALLENGE',`<div class="pv-grid9">${['🇪🇸','🇫🇷','🇩🇪','🇧🇷','?','🇵🇹','🇳🇴','🇦🇷','🇬🇧'].map(x=>`<span>${x}</span>`).join('')}</div><div class="pv-caption">Verein × Nationalität</div>`),
+  wrap('BINGO · 4 FELDER',`<div class="pv-bingo">${[f(2),f(3),f(4),f(5)].join('')}<span class="pv-check">✓</span></div><div class="pv-caption">Finde die passenden Spieler</div>`),
+  wrap('VERBINDUNGEN',`<div class="pv-groups">${[0,1,2,3].map((x)=>`<div><b>${['REAL MADRID','BARCELONA','BAYERN','LEGENDEN'][x]}</b><span>${f(x+1)}${f(x+5)}${f(x+9)}</span></div>`).join('')}</div>`),
+  wrap('KARRIEREWEG',`<div class="pv-career">${f(6,'large')}<div><b>SEIN WEG</b><span>2017 · Dortmund</span><span>2020 · Birmingham</span><strong>2023 · Real Madrid</strong></div></div>`),
+  wrap('MISSING XI',`<div class="pv-pitch"><div>${[0,1,2,3,4].map(x=>f(x)).join('')}</div><div>${[5,6,7,8].map(x=>f(x)).join('')}</div><div>${f(9)}${f(10,'missing')}${f(11)}</div></div><div class="pv-caption">Finde den fehlenden Spieler</div>`),
+  wrap('1 GEGEN 1',`<div class="pv-duel"><div>${f(12)}<b>SPIELER 1</b><strong>X</strong></div><div class="pv-vs">VS</div><div>${f(13)}<b>SPIELER 2</b><strong>O</strong></div></div><div class="pv-caption">Fußball-Grid · Kopf an Kopf</div>`),
+  wrap('GESICHTER-QUIZ',`<div class="pv-quiz-photos">${[14,15,16,17].map(x=>f(x)).join('')}</div><div class="pv-answer-row"><span>Mbappé</span><span>Musiala</span><span class="selected">Bellingham</span><span>Haaland</span></div>`),
+  wrap('FOTO-ZOOM',`<div class="pv-zoom">${f(18,'large')}<div><b>WER IST AUF DEM FOTO?</b><span>ZOOM-STUFE 02 / 05</span><strong>••• ◦ ◦</strong></div></div>`),
+  wrap('TRANSFER-VERGLEICH',`<div class="pv-versus">${f(19)}<div><b>WERT?</b><strong>€ 90 Mio.</strong><span>ODER</span></div>${f(0)}</div><div class="pv-caption">Wer war teurer?</div>`),
+  wrap('ALTERS-CHECK',`<div class="pv-versus">${f(1)}<div><b>VS.</b><strong>ÄLTER?</strong><span>ODER</span></div>${f(2)}</div><div class="pv-caption">Geburtsjahr vergleichen</div>`),
+  wrap('HINWEIS-RÄTSEL',`<div class="pv-clue-card"><b>WER BIN ICH?</b><span>01 · Nationalität: Portugal</span><span>02 · Position: Sturm</span><span>03 · 5× Champions League</span><div>${f(4,'small')}<strong>Spieler gesucht</strong></div></div>`),
+  wrap('NAMENS-WORDLE',`<div class="pv-wordle">${['R','O','N','A','L','D','O'].map((x,i)=>`<span class="${i<3?'hit':i===3?'near':''}">${x}</span>`).join('')}</div><div class="pv-caption">6 Versuche · Nachname erraten</div>`),
+  wrap('60 SEKUNDEN',`<div class="pv-timer"><strong>00:42</strong><div><b>SPIELER NENNEN</b><span>Real Madrid</span><span>Barcelona</span><span>Bayern München</span></div>${f(5)}</div>`),
+  wrap('TOP-10-LISTE',`<div class="pv-ranking">${[0,1,2].map((x)=>`<div><b>${x+1}</b>${f(6+x)}<span>${['Ballon-d’Or-Sieger','Weltmeister','Champions-League-Titel'][x]}</span><strong>${['8×','4×','5×'][x]}</strong></div>`).join('')}</div>`),
+  wrap('VEREIN-QUIZ',`<div class="pv-clubquiz">${f(7,'large')}<div><b>WELCHER VEREIN?</b><span>Real Madrid</span><span class="selected">FC Barcelona</span><span>Paris Saint-Germain</span></div></div>`),
+  wrap('LÄNDER-QUIZ',`<div class="pv-country">${f(8,'large')}<div><b>WELCHES LAND?</b><span>🇩🇪 Deutschland</span><span class="selected">🏴 England</span><span>🇳🇴 Norwegen</span></div></div>`),
+  wrap('FINDE DEN AUSSENSEITER',`<div class="pv-odd">${[9,10,11,12].map((x,i)=>f(x,i===2?'odd-selected':'')).join('')}</div><div class="pv-caption">3 passen zusammen. Einer nicht.</div>`),
+  wrap('WM-SPECIAL',`<div class="pv-world"><strong>🏆</strong><div><b>WORLD CUP</b><span>Wer holt den Titel?</span><small>🇪🇸　🇫🇷　🇧🇷　🇦🇷</small></div></div>`),
+  wrap('TITEL & PREISE',`<div class="pv-awards"><strong>🏆</strong><div><b>BALLON D’OR</b><span>Weltfußballer · Rekorde</span><span>Champions League · WM</span></div>${f(14)}</div>`)
+ ];
+ return `<div class="mode-preview preview-${i}">${cases[i]||cases[0]}</div>`;
+}
 function menu(){run++;clearInterval(timer);const day=Math.floor(Date.now()/864e5),d=day%GAMES.length;
- const tags=['FOTO-RÄTSEL','LOGIK','TEAMPLAY','KATEGORIEN','KARRIERE','TAKTIK','DUELL','FOTO-QUIZ','ZOOM','TRANSFER','VERGLEICH','HINWEISE','WORTSPIEL','ZEITDRUCK','WISSEN','QUIZ','QUIZ','KNOBELN','WM-SPECIAL','FUSSBALLWISSEN'];
- const artPlayers=['Kylian Mbappé','Lamine Yamal','Jude Bellingham','Erling Haaland','Cristiano Ronaldo','Lionel Messi','Jamal Musiala','Vinícius Júnior','Harry Kane','Karim Adeyemi','Pedri','Ronaldinho','Bukayo Saka','Florian Wirtz','Zinédine Zidane','Kaká','Nico Williams','Toni Kroos','Thierry Henry','Kevin De Bruyne'];
- const tile=(g,i,featured=false)=>{const player=ALL.find(p=>p.n===artPlayers[i%artPlayers.length])||ALL[(i*13+7)%ALL.length],initials=player.n.split(' ').map(x=>x[0]).join('');return `<button data-g="${i}" class="t tile-${i%10}${featured?' featured-tile':''}"><span class="tile-index">${String(i+1).padStart(2,'0')} <i>/ ANSTOSS</i></span><span class="tile-tag">${tags[i]||'SPIELMODUS'}</span><div class="tile-player" data-player="${player.n}"><b>${initials}</b></div><div class="tile-orbit"></div><div class="tile-copy"><b>${g[0]}</b><span>${g[1]}</span><em>Spielen <span>·</span> Rekord ${store.get(g[0])}</em></div></button>`};
+ const tags=['FOTO-RÄTSEL','LOGIK','TEAMPLAY','KATEGORIEN','KARRIERE','TAKTIK','DUELL','FOTO-QUIZ','ZOOM','TRANSFER','VERGLEICH','HINWEISE','WORTSPIEL','ZEITDRUCK','WISSEN','QUIZ','QUIZ','KNOBELN','WM-SPECIAL','FUSSBALLWISSEN','ZEITREISE','KARRIERE-ARCHIV'];
+ const tile=(g,i,featured=false)=>`<button data-g="${i}" class="t tile-${i%10}${featured?' featured-tile':''}"><span class="tile-index">${String(i+1).padStart(2,'0')} <i>/ ANSTOSS</i></span><span class="tile-tag">${tags[i]||'SPIELMODUS'}</span>${modePreview(i)}<div class="tile-copy"><b>${g[0]}</b><span>${g[1]}</span><em>Spielen <span>·</span> Rekord ${store.get(g[0])}</em></div></button>`;
  const featuredIndex=0,featured=GAMES[featuredIndex];
  app.innerHTML=`<div class="topline"><span class="brand-mark">A</span><span>ANSTOSS <i>FOOTBALL GAMES</i></span><span class="topline-date">${new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span></div>
  <header class="hub-hero"><div class="hero-copy"><p>DEIN FUSSBALL. DEINE CHALLENGE.</p><h1>Anstoß<span>.</span></h1><div class="hero-sub">Das Spielezentrum für echte Fußballkenner.</div><div class="hero-stats"><span><b>${ALL.length}</b> Spieler</span><span><b>${GAMES.length}</b> Spielmodi</span><span><b>∞</b> Herausforderungen</span></div></div><div class="hero-players">${['Kylian Mbappé','Lamine Yamal','Cristiano Ronaldo'].map(n=>`<span class="hero-player" data-n="${n}"></span>`).join('')}</div></header>
@@ -432,7 +681,7 @@ function menu(){run++;clearInterval(timer);const day=Math.floor(Date.now()/864e5
  <div class="section-heading"><div><p>FINDE DEIN SPIEL</p><h2>Highlights</h2></div><span>01 — ${String(Math.min(6,GAMES.length)).padStart(2,'0')}</span></div><div class="g menu highlight-grid">${GAMES.slice(0,6).map((g,i)=>tile(g,i,i===0)).join('')}</div>
  <div class="section-heading all-heading"><div><p>ALLE HERAUSFORDERUNGEN</p><h2>Spiele entdecken</h2></div><span>${GAMES.length} MODI</span></div><div class="g menu all-grid">${GAMES.slice(6).map((g,i)=>tile(g,i+6)).join('')}</div>
  <footer class="hub-footer"><span class="brand-mark">A</span><div><b>ANSTOSS</b><p><span id="src">${status()}</span></p><small>Fußballwissen trifft Spieltrieb.</small></div></footer>`;
- app.querySelectorAll('.hero-player').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('.daily-art [data-n]').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('[data-player]').forEach(fill);app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GAMES[+b.dataset.g]));
+ app.querySelectorAll('.hero-player').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('.daily-art [data-n]').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('.mode-preview [data-player]').forEach(fill);app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GAMES[+b.dataset.g]));
 }
 menu();loadPhotos();
 </script></body></html>
