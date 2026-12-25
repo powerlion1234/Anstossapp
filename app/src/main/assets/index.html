@@ -18,6 +18,52 @@ header{background:#17181a;color:#fff;border-radius:20px;padding:18px 16px 0;over
 .l{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}.l span{min-width:34px;text-align:center;padding:8px 4px;border-radius:8px;background:var(--card);font-weight:800}
 .pitch{background:#4a5a50;color:#fff;border-radius:16px;padding:20px 6px;display:grid;gap:22px;margin-bottom:10px}.pitch div{display:flex;justify-content:space-around;gap:4px}.pitch span{background:#0008;border-radius:8px;padding:6px;font-size:11px}.pitch .hole{background:#ffd84d;color:#000;font-weight:800}
 ol{display:grid;grid-template-columns:1fr 1fr;gap:6px;list-style-position:inside}li{background:var(--card);border-radius:8px;padding:8px}.msg{min-height:24px;text-align:center;font-weight:700;color:var(--acc);margin:10px 0}
+
+/* ANSTOSS GAME HUB REDESIGN */
+:root{--bg:#101216;--card:#1b1f26;--line:#303640;--fg:#f5f6f7;--mute:#a3aab4;--acc:#e9ff55;--ok:#2f9b68;--mid:#bd8a32;--bad:#c64e4e;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% -18%,#343d4a 0,#171b22 36%,#101216 72%);color:var(--fg)}
+main{max-width:620px;padding:14px 14px 48px}
+header{background:linear-gradient(115deg,#222b36 0%,#15191f 58%,#242b32 100%);border:1px solid #3a434d;border-radius:25px;padding:22px 19px 0;box-shadow:0 18px 48px #0005}
+header:after{content:'MATCHDAY';position:absolute;right:16px;top:22px;font:800 10px Inter,sans-serif;letter-spacing:.2em;color:#e9ff5577}
+header p{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:#c4cbd2}h1{font-size:54px;letter-spacing:-.035em;color:#fff}header .faces{justify-content:flex-start;margin-top:18px;padding-left:4px}.faces .av{width:66px;height:84px;border-radius:34px 34px 0 0;border:2px solid #222b36;box-shadow:0 0 0 1px #ffffff18}
+.faces .av img{object-position:50% 15%}
+h3{font-size:11px;letter-spacing:.16em;color:#aab2bd;margin:28px 2px 12px}h3:before{content:'';display:inline-block;width:17px;height:3px;background:var(--acc);vertical-align:middle;margin-right:8px;border-radius:3px}
+.daily{position:relative;overflow:hidden;border:0;border-radius:20px;margin-top:15px;padding:17px 18px;background:linear-gradient(110deg,#d9f34a,#a8c52c);color:#171b12;box-shadow:0 12px 30px #b7d93a20;min-height:105px}
+.daily:after{content:'★';position:absolute;right:18px;top:4px;font-size:88px;line-height:1;color:#17200f18}.daily small{font-size:10px;letter-spacing:.16em;font-weight:800}.daily b{font-size:26px;line-height:1.05;margin:6px 0}.daily span{font-size:12px;color:#303a20;display:block;max-width:78%}
+.g.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.t{position:relative;isolation:isolate;overflow:hidden;min-height:190px;height:190px;padding:0;border:1px solid #ffffff18;border-radius:19px;background:#202630;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:0;box-shadow:0 8px 22px #0003;transition:transform .18s,border-color .18s}
+.t:active{transform:scale(.975)}.t:before{content:'';position:absolute;inset:0;z-index:-2;background:var(--tile-bg,linear-gradient(135deg,#354452,#18202a))}.t:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#10151a05 0%,#10151a18 35%,#10151ae8 100%)}
+.t .tile-player{position:absolute;z-index:-1;right:-2px;top:0;width:74%;height:100%;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;opacity:.92;mask-image:linear-gradient(to bottom,#000 0%,#000 54%,transparent 100%)}
+.t .tile-player img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;filter:saturate(.88);mix-blend-mode:normal}.t .tile-player b{font:800 54px 'Barlow Condensed';color:#ffffff30;margin-top:22px}
+.t .tile-index{position:absolute;top:12px;left:13px;font:800 10px Inter;letter-spacing:.15em;color:#ffffffbb}.t .tile-tag{position:absolute;top:11px;right:11px;padding:5px 8px;border-radius:20px;background:#10151a88;border:1px solid #ffffff2a;color:#fff;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(8px)}
+.t .tile-copy{padding:0 13px 13px;position:relative;z-index:2}.t b{display:block;font-size:19px;line-height:1.05;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 10px #0008}.t span{display:block;margin-top:5px;font-size:10px;line-height:1.3;color:#d4d9df;max-width:92%;font-weight:500}.t em{display:inline-flex;margin-top:9px;padding:4px 7px;border-radius:6px;background:#ffffff16;color:#eaff70;font:800 9px Inter;letter-spacing:.06em;text-transform:uppercase}
+.t.top{border-top:1px solid #ffffff28}.t:nth-child(5n+1){--tile-bg:linear-gradient(140deg,#4c382d,#20252b 72%)}.t:nth-child(5n+2){--tile-bg:linear-gradient(140deg,#263f58,#20232d 72%)}.t:nth-child(5n+3){--tile-bg:linear-gradient(140deg,#4a344d,#22232d 72%)}.t:nth-child(5n+4){--tile-bg:linear-gradient(140deg,#315047,#20272b 72%)}.t:nth-child(5n){--tile-bg:linear-gradient(140deg,#57452c,#24262c 72%)}
+.t:nth-child(4n+2) .tile-player{right:auto;left:-9%;width:82%;opacity:.8}.t:nth-child(4n+2):after{background:linear-gradient(180deg,#10151a00 0%,#10151a20 30%,#10151af2 100%)}
+.t:nth-child(7n+1){min-height:212px;height:212px}.t:nth-child(7n+1) .tile-player{width:86%;right:-4%}
+.m{color:var(--mute)}button,input{color:var(--fg);background:#20252d;border-color:#343b45}button{transition:filter .15s}button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}input:focus{outline:2px solid var(--acc)}
+#back{background:#242a32;border:1px solid #3a424c;border-radius:30px;padding:9px 16px;margin-bottom:8px}.ph{border:1px solid #ffffff20;background:#222933}.row div,li{background:#20252d;color:#edf0f2}.row.head div{background:none;color:var(--mute)}.pitch{background:repeating-linear-gradient(0deg,#315744,#315744 34px,#365e49 35px,#365e49 36px);border:1px solid #ffffff25}.l span{background:#242a32;color:#fff}.msg{color:var(--acc)}
+@media(max-width:370px){.t{height:178px;min-height:178px}.t b{font-size:17px}.t span{font-size:9px}.t .tile-copy{padding:0 10px 11px}.faces .av{width:57px;height:75px}}
+
+
+/* ANSTOSS — refined football hub */
+:root{--bg:#0b0e11;--card:#151a1f;--line:#293139;--fg:#f2f1ed;--mute:#9ca4aa;--acc:#c6ad7a;--ok:#477b61;--mid:#9d7c45;--bad:#a44d4d;color-scheme:dark}
+body{background:radial-gradient(ellipse at 50% -22%,#26323a 0,#11171c 42%,#0b0e11 78%);color:var(--fg)}
+main{max-width:760px;padding:16px 16px 54px}
+.topline{display:flex;align-items:center;gap:10px;margin:2px 2px 13px;color:#e8e7e2;font-size:11px;font-weight:800;letter-spacing:.15em}.topline i{font-style:normal;color:#8f999f;font-weight:500;letter-spacing:.08em;margin-left:5px}.topline-date{margin-left:auto;color:#92999e;font-size:10px;letter-spacing:.04em;font-weight:500}
+.brand-mark{display:grid;place-items:center;width:29px;height:29px;border:1px solid #c6ad7a88;border-radius:9px;color:var(--acc);font:800 19px 'Barlow Condensed';transform:skew(-7deg)}
+.hub-hero{position:relative;min-height:220px;display:flex;align-items:center;overflow:hidden;padding:24px 22px;border-radius:22px;border:1px solid #ffffff12;background:linear-gradient(112deg,#202a30 0%,#141b20 58%,#101519 100%);box-shadow:0 18px 42px #0004}
+.hub-hero:before{content:'MATCHDAY';position:absolute;right:15px;top:15px;color:#ffffff17;font-size:9px;letter-spacing:.2em;font-weight:800}.hero-copy{position:relative;z-index:2;max-width:65%}.hero-copy>p,.section-heading>div>p{font-size:9px;letter-spacing:.18em;color:var(--acc);font-weight:800}.hub-hero h1{font-size:clamp(48px,12vw,76px);letter-spacing:-.055em;line-height:.95;margin:7px 0 8px}.hub-hero h1 span{color:var(--acc)}.hero-sub{font-size:12px;color:#c1c7c9;max-width:250px}.hero-stats{display:flex;gap:14px;margin-top:22px}.hero-stats span{font-size:9px;color:#9da6aa;white-space:nowrap}.hero-stats b{display:block;color:#f1eee6;font:700 17px 'Barlow Condensed';letter-spacing:.02em}
+.hero-players{position:absolute;right:0;bottom:0;width:48%;height:100%;display:flex;align-items:flex-end;justify-content:flex-end;overflow:hidden;mask-image:linear-gradient(90deg,transparent 0%,#000 26%)}.hero-player{position:relative;display:block;width:42%;height:82%;margin-left:-13%;overflow:hidden}.hero-player:first-child{height:92%;width:48%;z-index:2}.hero-player:last-child{height:72%;width:38%;opacity:.8}.hero-player img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;mask-image:linear-gradient(#000 65%,transparent 100%)}
+.daily-feature{margin-top:14px;padding:15px 16px 16px;border:1px solid #ffffff12;border-radius:18px;background:linear-gradient(110deg,#1c2429,#151a1e 70%);overflow:hidden}.daily-label{display:flex;justify-content:space-between;color:#a8afb1;font-size:9px;font-weight:800;letter-spacing:.15em}.daily-label span:last-child{color:var(--acc)}.daily-main{position:relative;display:flex;align-items:center;min-height:126px;margin-top:10px}.daily-main>div:first-child{position:relative;z-index:2;max-width:68%}.daily-main small{color:var(--acc);font-size:9px;letter-spacing:.16em;font-weight:800}.daily-main h2{font-size:27px;line-height:1.02;margin:5px 0}.daily-main p{font-size:11px;color:#aeb6b8;max-width:320px}.daily-play{margin-top:11px;border:0;border-radius:8px;background:#d5c29a;color:#171a1b;padding:9px 13px;font-size:11px;font-weight:800}.daily-play b{margin-left:12px}.daily-art{position:absolute;right:-5px;bottom:-17px;width:42%;height:135px;display:flex;align-items:flex-end;justify-content:flex-end;mask-image:linear-gradient(90deg,transparent,#000 35%,#000)}.daily-art span{height:100%;width:53%;margin-left:-14%;overflow:hidden}.daily-art span:last-child{height:82%;opacity:.78}.daily-art img{width:100%;height:100%;object-fit:cover;object-position:50% 10%;mask-image:linear-gradient(#000 60%,transparent)}
+.section-heading{display:flex;align-items:end;justify-content:space-between;margin:26px 2px 11px}.section-heading h2{font-size:22px;letter-spacing:-.04em;margin:3px 0 0}.section-heading>span{font-size:9px;color:#7f898f;letter-spacing:.13em}.all-heading{margin-top:31px}
+.g.menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.t{height:196px;min-height:196px;padding:0;border:1px solid #ffffff16;border-radius:15px;background:#192127;box-shadow:0 8px 20px #0003;transition:transform .18s,border-color .18s}.t:before{background:var(--tile-bg,linear-gradient(140deg,#33424a,#151b20 76%))}.t:after{background:linear-gradient(180deg,#0b111400 0%,#0b111422 42%,#0b1114ef 100%)}.t:active{transform:scale(.98)}.tile-player{right:-2%;width:76%;height:100%;opacity:.86;mask-image:linear-gradient(to bottom,#000 0%,#000 58%,transparent 100%)}.tile-player img{object-fit:cover;object-position:50% 12%;filter:saturate(.76) contrast(1.04)}.tile-index{top:12px;left:12px;color:#ffffff9a;font-size:9px;letter-spacing:.12em}.tile-index i{font-style:normal;color:#ffffff55}.tile-tag{top:10px;right:10px;padding:4px 6px;border-radius:5px;background:#0c1114a8;border:1px solid #ffffff20;color:#e1d7c1;font-size:7px;letter-spacing:.1em}.tile-copy{padding:0 12px 12px}.tile-copy b{font-size:18px;letter-spacing:-.035em}.tile-copy span{font-size:10px;color:#c1c7c8;max-width:96%}.tile-copy em{background:#ffffff12;color:#d4c29a;border-radius:5px;font:800 8px Inter;padding:5px 7px;letter-spacing:.08em}.tile-copy em span{display:inline;color:#d4c29a;margin:0 3px}
+.tile-0{--tile-bg:linear-gradient(135deg,#4c3932,#1c252b 72%)}.tile-1{--tile-bg:linear-gradient(135deg,#273e50,#171e24 75%)}.tile-2{--tile-bg:linear-gradient(135deg,#394a42,#171f20 75%)}.tile-3{--tile-bg:linear-gradient(135deg,#4a3b2b,#1d2225 75%)}.tile-4{--tile-bg:linear-gradient(135deg,#35334b,#1a1d26 75%)}.tile-5{--tile-bg:linear-gradient(135deg,#3b464a,#181e23 75%)}.tile-6{--tile-bg:linear-gradient(135deg,#473b32,#1c2024 75%)}.tile-7{--tile-bg:linear-gradient(135deg,#34464a,#181f23 75%)}.tile-8{--tile-bg:linear-gradient(135deg,#454036,#1b2024 75%)}.tile-9{--tile-bg:linear-gradient(135deg,#303e4d,#171e25 75%)}
+.tile-1 .tile-player,.tile-4 .tile-player,.tile-7 .tile-player{right:auto;left:-9%;width:77%;opacity:.8}.tile-2 .tile-player,.tile-5 .tile-player{width:68%;right:0}.tile-3 .tile-player,.tile-8 .tile-player{width:84%;right:-8%}.tile-6 .tile-player,.tile-9 .tile-player{width:73%;right:-1%}.tile-orbit{position:absolute;z-index:-1;right:10%;top:20%;width:115px;height:115px;border:1px solid #ffffff17;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 36px #ffffff05}.featured-tile{grid-column:span 2;height:224px;min-height:224px}.featured-tile .tile-player{width:52%;right:7%;height:115%}.featured-tile .tile-copy{max-width:58%;padding-bottom:17px}.featured-tile .tile-copy b{font-size:24px}.featured-tile .tile-copy span{font-size:11px}
+.hub-footer{display:flex;gap:11px;align-items:center;margin-top:32px;padding:16px 2px 0;border-top:1px solid #ffffff13;color:#e6e5df}.hub-footer b{font-size:10px;letter-spacing:.16em}.hub-footer p{font-size:9px;color:#a5adb0;margin:3px 0}.hub-footer small{font-size:9px;color:#737e84}
+.challenge-head{display:flex;justify-content:space-between;margin:10px 0 14px;color:var(--acc);font-size:10px;font-weight:800;letter-spacing:.13em}.odd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.odd-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:8px;min-height:175px;border-radius:13px;background:#171e23;border:1px solid #303a40}.odd-card .ph{width:100%;height:120px;margin:0 0 8px;border-radius:9px;background:#222b30}.odd-card .ph img{object-position:50% 10%}.odd-card b{font-size:12px}.odd-card small{color:#9ba5a9;font-size:9px;margin-top:3px}.face-stage{display:flex;justify-content:center}.face-stage .ph{width:190px;height:210px;border-radius:14px}.face-options{margin-top:12px}.result-score{text-align:center;padding:24px 12px;border-radius:16px;background:#172027;border:1px solid #ffffff14}.result-score strong{display:block;font:800 64px 'Barlow Condensed';color:var(--acc)}.result-score span{font-size:12px;color:#c3c8c8}.result-score p{font-size:11px;color:#929da1}
+#back{background:#1b2227;border:1px solid #303a40;color:#e9e7e1;border-radius:8px}.msg{color:var(--acc)}button,input{color:var(--fg);background:#1a2227;border-color:#303a40}input{background:#11181c}button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media(max-width:390px){main{padding-left:12px;padding-right:12px}.hub-hero{min-height:205px;padding:20px 16px}.hero-copy{max-width:70%}.hero-stats{gap:9px}.hero-stats span{font-size:8px}.t{height:184px;min-height:184px}.featured-tile{height:210px;min-height:210px}.tile-copy b{font-size:16px}.tile-copy span{font-size:9px}.tile-tag{font-size:6px}}
+
 </style></head><body><main id="app"></main><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
 Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
@@ -127,7 +173,49 @@ Nico Williams|Spanien|Athletic|Sturm|2002|
 Mikel Oyarzabal|Spanien|Real Sociedad|Sturm|1997|
 Leroy Sané|Deutschland|Galatasaray|Sturm|1996|Schalke,Man City,Bayern
 Riyad Mahrez|Algerien|Al-Ahli|Sturm|1991|Leicester,Man City
-Thomas Müller|Deutschland|Vancouver|Sturm|1989|Bayern|Thomas_Müller`;
+Thomas Müller|Deutschland|Vancouver|Sturm|1989|Bayern|Thomas_Müller
+Eduardo Camavinga|Frankreich|Real Madrid|Mittelfeld|2002|Rennes
+Brahim Díaz|Marokko|Real Madrid|Mittelfeld|1999|Milan
+Dani Carvajal|Spanien|Real Madrid|Abwehr|1992|Leverkusen
+Fermín López|Spanien|Barcelona|Mittelfeld|2003|
+Alejandro Balde|Spanien|Barcelona|Abwehr|2003|
+Ronald Araújo|Uruguay|Barcelona|Abwehr|1999|
+Marc-André ter Stegen|Deutschland|Barcelona|Tor|1992|Mönchengladbach
+Serge Gnabry|Deutschland|Bayern|Sturm|1995|Arsenal,Werder Bremen
+Konrad Laimer|Österreich|Bayern|Mittelfeld|1997|Leipzig
+Min-jae Kim|Südkorea|Bayern|Abwehr|1996|Napoli
+Julian Brandt|Deutschland|Dortmund|Mittelfeld|1996|Leverkusen
+Karim Adeyemi|Deutschland|Dortmund|Sturm|2002|Salzburg
+Emre Can|Deutschland|Dortmund|Mittelfeld|1994|Bayern,Liverpool,Juventus
+Waldemar Anton|Deutschland|Dortmund|Abwehr|1996|Stuttgart
+Warren Zaïre-Emery|Frankreich|PSG|Mittelfeld|2006|
+Lucas Hernández|Frankreich|PSG|Abwehr|1996|Atlético,Bayern
+Leandro Trossard|Belgien|Arsenal|Sturm|1994|Brighton
+Ben White|England|Arsenal|Abwehr|1997|Brighton
+Bernardo Silva|Portugal|Man City|Mittelfeld|1994|Monaco
+Savinho|Brasilien|Man City|Sturm|2004|Girona
+Omar Marmoush|Ägypten|Man City|Sturm|1999|Frankfurt,Wolfsburg
+Cody Gakpo|Niederlande|Liverpool|Sturm|1999|PSV
+Curtis Jones|England|Liverpool|Mittelfeld|2001|
+Reece James|England|Chelsea|Abwehr|1999|
+Nicolas Jackson|Senegal|Chelsea|Sturm|2001|Villarreal
+João Pedro|Brasilien|Chelsea|Sturm|2001|Brighton
+Jan Oblak|Slowenien|Atlético|Tor|1993|Benfica
+Koke|Spanien|Atlético|Mittelfeld|1992|
+Marcos Llorente|Spanien|Atlético|Mittelfeld|1995|Real Madrid
+Robin Le Normand|Spanien|Atlético|Abwehr|1996|Real Sociedad
+Granit Xhaka|Schweiz|Leverkusen|Mittelfeld|1992|Arsenal
+Alejandro Grimaldo|Spanien|Leverkusen|Abwehr|1995|Benfica
+Patrik Schick|Tschechien|Leverkusen|Sturm|1996|Roma,Leipzig
+Dusan Vlahović|Serbien|Juventus|Sturm|2000|Fiorentina
+Manuel Locatelli|Italien|Juventus|Mittelfeld|1998|Milan,Sassuolo
+Rafael Leão|Portugal|Milan|Sturm|1999|Lille
+Mike Maignan|Frankreich|Milan|Tor|1995|Lille
+Hakan Çalhanoğlu|Türkei|Inter|Mittelfeld|1994|Milan
+Federico Dimarco|Italien|Inter|Abwehr|1997|Parma
+Denzel Dumfries|Niederlande|Inter|Abwehr|1996|PSV
+Romelu Lukaku|Belgien|Napoli|Sturm|1993|Chelsea,Inter,Roma
+Stanislav Lobotka|Slowakei|Napoli|Mittelfeld|1994|Celta Vigo`;
 // Legenden nach dem Karriereende
 const LEGENDS=`Zinédine Zidane|Frankreich|Mittelfeld|1972|Cannes,Bordeaux,Juventus,Real Madrid
 Ronaldinho|Brasilien|Mittelfeld|1980|Grêmio,PSG,Barcelona,Milan
@@ -187,7 +275,7 @@ const store={get(k){try{return+localStorage.getItem('anstoss-'+k)||0}catch(e){re
 let run=0,cur=null,timer=0;
 // Fotos: gebündelt von Wikipedia (Wikimedia), je 50 Titel pro Anfrage
 const IMG={};
-async function loadPhotos(){if(window.PHOTOS){Object.assign(IMG,window.PHOTOS);document.querySelectorAll('[data-player]').forEach(fill);const e=document.getElementById('src');if(e)e.textContent=status();return}for(let i=0;i<ALL.length;i+=50){const part=ALL.slice(i,i+50);try{
+async function loadPhotos(){if(window.PHOTOS)Object.assign(IMG,window.PHOTOS);const missing=ALL.filter(p=>!IMG[p.n]);for(let i=0;i<missing.length;i+=50){const part=missing.slice(i,i+50);try{
   const d=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilimit=50&titles='+encodeURIComponent(part.map(p=>p.w).join('|')))).json();
   const to={};[...(d.query.normalized||[]),...(d.query.redirects||[])].forEach(x=>to[x.from]=x.to);const pages=Object.values(d.query.pages);
   part.forEach(p=>{let t=p.w;for(let k=0;k<3&&to[t];k++)t=to[t];const hit=pages.find(x=>x.title===t||x.title===t.replace(/_/g,' '));if(hit&&hit.thumbnail)IMG[p.n]=hit.thumbnail.source});
@@ -267,7 +355,21 @@ function bingo(){const cats=mix([...uniq('c').map(v=>['c',v]),...uniq('club').ma
   app.querySelectorAll('.g button').forEach((b,j)=>b.onclick=()=>{const[k,v]=cats[j];if(deck[i][k]===v){b.classList.add('ok');b.disabled=true;score(++n);say('Passt.')}else{i+=1;say('Falsch, ein Spieler verfällt.')}i++;show()});$('#skip').onclick=()=>{i++;show()};show()}
 function penalty(){let goals=0,shot=0;screen(`<p>Fünf Elfmeter. Wähle die Ecke, der Torwart errät eine.</p><div class="g g3">${['Links oben','Mitte oben','Rechts oben','Links unten','Mitte unten','Rechts unten'].map(x=>`<button style="min-height:72px">${x}</button>`).join('')}</div><p class="l" id="t"></p>`);
   const bs=[...app.querySelectorAll('.g button')];bs.forEach((b,i)=>b.onclick=()=>{const keeper=rnd(3),ok=keeper!==i%3||(i<3&&Math.random()<.5);shot++;if(ok)goals++;say(ok?'Tor!':'Gehalten.');$('#t').insertAdjacentHTML('beforeend',`<span class="${ok?'ok':'bad'}">${ok?'Tor':'Nein'}</span>`);if(shot===5){bs.forEach(x=>x.disabled=true);score(goals);say(`${goals} von 5 verwandelt.`);again()}})}
-function odd(){quiz(()=>{const c=one(uniq('club').filter(c=>P.filter(p=>p.club===c).length>=3)),three=mix(P.filter(p=>p.club===c)).slice(0,3),x=one(P.filter(p=>p.club!==c));return{q:'Wer spielt nicht beim selben Verein wie die anderen?',a:x.n,o:mix([...three,x].map(p=>p.n))}})}
+function odd(){let round=0,points=0,streak=0;const kinds=[
+  {key:'club',label:'Drei Spieler spielen beim selben Verein.',pool:P},
+  {key:'c',label:'Drei Spieler haben dieselbe Nationalität.',pool:ALL},
+  {key:'pos',label:'Drei Spieler spielen auf derselben Position.',pool:ALL},
+  {key:'decade',label:'Drei Spieler wurden im selben Jahrzehnt geboren.',pool:ALL}
+];
+ const next=()=>{if(round>=10){screen(`<div class="result-score"><strong>${points}</strong><span>von 10 Punkten</span><p>${streak}er beste Serie</p></div><h3>Challenge abgeschlossen</h3>`);score(points);again();return}
+  const kind=kinds[round%kinds.length],keyOf=p=>kind.key==='decade'?Math.floor(p.y/10)*10:p[kind.key];
+  const groups=[...new Set(kind.pool.map(keyOf))].filter(v=>kind.pool.filter(p=>keyOf(p)===v).length>=3);
+  const group=one(groups),three=mix(kind.pool.filter(p=>keyOf(p)===group)).slice(0,3),outsider=one(kind.pool.filter(p=>keyOf(p)!==group));
+  const cards=mix([...three,outsider]);
+  screen(`<div class="challenge-head"><span>RUNDE ${round+1} / 10</span><b>${points} PUNKTE</b></div><h2>Finde den Außenseiter</h2><p class="m">${kind.label}</p><div class="odd-grid">${cards.map((p,i)=>`<button class="odd-card" data-odd="${i}"><span class="ph"></span><b>${p.n}</b><small>${p.club==='Karriereende'?'Legende':p.club}</small></button>`).join('')}</div><p class="m" id="odd-streak">Serie: ${streak}</p>`);
+  cards.forEach((p,i)=>photo($(`[data-odd="${i}"] .ph`),p));
+  app.querySelectorAll('[data-odd]').forEach((b,i)=>b.onclick=()=>{app.querySelectorAll('[data-odd]').forEach(x=>x.disabled=true);const correct=cards[i]===outsider;if(correct){points++;streak++;b.classList.add('ok');say('Richtig – starke Verbindung erkannt.')}else{streak=0;b.classList.add('bad');const answer=cards.indexOf(outsider);app.querySelector(`[data-odd="${answer}"]`).classList.add('ok');say(`Der Außenseiter war ${outsider.n}.`)}round++;const id=run;setTimeout(()=>id===run&&next(),950)});
+ };next()}
 const age=p=>2026-p.y,career=p=>[...p.path.map((c,i)=>`Station ${i+1}: <b>${c}</b>`),`Land: ${p.c}`];
 function whoareya(){const pool=pics().filter(p=>!p.legend),p=one(pool);let n=0;
   screen(`<div class="ph big"></div><p class="cr"></p><div class="row head"><div>Land</div><div>Verein</div><div>Position</div><div>Alter</div><div>Name</div></div><div id="rows"></div>`);
@@ -276,6 +378,11 @@ function whoareya(){const pool=pics().filter(p=>!p.legend),p=one(pool);let n=0;
   const box=ask(g=>{const age=x=>2026-x.y,cell=(v,ok)=>`<div class="${ok?'ok':''}">${v}</div>`;n++;
     $('#rows').insertAdjacentHTML('afterbegin',`<div class="row">${cell(g.c,g.c===p.c)}${cell(g.club,g.club===p.club)}${cell(g.pos,g.pos===p.pos)}${cell(age(g)+(g.y===p.y?'':age(p)>age(g)?' ▲':' ▼'),g.y===p.y)}${cell(g.n,g===p)}</div>`);
     if(g===p||n===8){set('');end(box,g===p,p,9-n)}else{set(blur(n));say(`Noch ${8-n} Versuche.`)}})}
+
+function attributeChallenge(key){let round=0,points=0,streak=0;const label=key==='club'?'Verein':'Nationalmannschaft',question=key==='club'?'Für welchen Verein spielt dieser Spieler?':'Welches Land vertritt dieser Spieler?';const next=()=>{if(round===12){screen(`<div class="result-score"><strong>${points}</strong><span>von 12 Punkten</span><p>Beste Serie: ${streak}</p></div><h3>${label}-Challenge abgeschlossen</h3>`);score(points);again();return}
+ const p=one(P),answer=p[key],all=uniq(key),opts=options(answer,all);screen(`<div class="challenge-head"><span>${round<4?'WARM-UP':round<8?'PROFI':'EXPERT'} · RUNDE ${round+1}/12</span><b>${points} PUNKTE</b></div><div class="face-stage"><div class="ph big"></div><p class="cr"></p></div><h2>${question}</h2><p class="m">${p.pos} · Jahrgang ${p.y}</p><div class="g face-options">${opts.map(x=>`<button>${x}</button>`).join('')}</div><p class="m">Serie: ${streak}</p>`);photo($('.ph'),p);const bs=[...app.querySelectorAll('.face-options button')];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);if(b.textContent===answer){points++;streak++;b.classList.add('ok');say('Richtig.')}else{streak=0;b.classList.add('bad');bs.find(x=>x.textContent===answer)?.classList.add('ok');say(`Richtig wäre ${answer} gewesen.`)}round++;const id=run;setTimeout(()=>id===run&&next(),850)})};next()}
+function faceChallenge(){let round=0,points=0,streak=0;const fields=[['c','Aus welchem Land kommt dieser Spieler?'],['club','Für welchen Verein spielt er?'],['pos','Auf welcher Position spielt er?']];const next=()=>{if(round===12){screen(`<div class="result-score"><strong>${points}</strong><span>von 12 Punkten</span><p>Beste Serie: ${streak}</p></div><h3>Gesichter-Challenge beendet</h3>`);score(points);again();return}
+ const p=one(P),[key,question]=fields[round%3],answer=p[key],pool=uniq(key),opts=options(answer,pool);screen(`<div class="challenge-head"><span>RUNDE ${round+1} / 12</span><b>${points} PUNKTE</b></div><div class="face-stage"><div class="ph big"></div><p class="cr"></p></div><h2>${question}</h2><div class="g face-options">${opts.map(x=>`<button>${x}</button>`).join('')}</div><p class="m">Serie: ${streak}</p>`);photo($('.ph'),p);const bs=[...app.querySelectorAll('.face-options button')];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);if(b.textContent===answer){points++;streak++;b.classList.add('ok');say('Richtig.')}else{streak=0;b.classList.add('bad');bs.find(x=>x.textContent===answer)?.classList.add('ok');say(`Richtig wäre ${answer} gewesen.`)}round++;const id=run;setTimeout(()=>id===run&&next(),850)})};next()}
 function missing(){const[title,raw]=one(LINEUPS),xi=raw.split(','),hole=rnd(11);let n=0;const lines=[[10],[7,8,9],[5,6],[1,2,3,4],[0]];
   screen(`<h2>${title}</h2><div class="pitch">${lines.map(l=>`<div>${l.map(k=>`<span class="${k===hole?'hole':''}">${k===hole?'?':xi[k]}</span>`).join('')}</div>`).join('')}</div><input placeholder="Nachname des fehlenden Spielers" aria-label="Antwort"><p><button id="go">Raten</button></p>`);
   const i=$('input'),go=()=>{const ok=is(xi[hole],i.value);n++;if(ok||n===4){$('.hole').textContent=xi[hole];$('#go').disabled=i.disabled=true;say((ok?'Richtig: ':'Gesucht war ')+xi[hole]);if(ok)score(5-n);again()}else say(`Falsch, noch ${4-n} Versuche.`);i.value=''};$('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
@@ -300,7 +407,7 @@ const GAMES=[
 ['Karriereweg','Wer war bei diesen Vereinen?',()=>reveal(career,ALL.filter(p=>p.path.length>2))],
 ['Missing XI','Wer fehlt in der berühmten Startelf?',missing],
 ['Tic-Tac-Toe','Zwei Spieler an einem Handy.',duel],
-['Gesichter-Quiz','Foto ansehen, Verein nennen.',attr('club',()=>'Wo spielt dieser Spieler?',true)],
+['Gesichter-Quiz','Erkenne Spieler anhand von Foto, Land, Verein und Position.',faceChallenge],
 ['Foto-Zoom','Vom Ausschnitt zum ganzen Bild.',()=>picture('zoom')],
 ['Höher oder tiefer: Ablöse','Die teuersten Transfers im Sommer 2026.',()=>higher(FEES,x=>x[0],x=>x[1],'Mio. £')],
 ['Höher oder tiefer: Alter','Ist der nächste Spieler älter?',()=>higher(P,p=>p.n,age,'Jahre')],
@@ -308,18 +415,24 @@ const GAMES=[
 ['Namens-Wordle','Errate den Nachnamen in sechs Versuchen.',wordle],
 ['60 Sekunden','Nenne alle Spieler eines Vereins aus dem Kader der App.',naming],
 ['Top-10-Liste','Ballon-d’Or-Gewinner nennen.',toplist],
-['Verein-Quiz','Wo spielt er aktuell?',attr('club',p=>'Bei welchem Verein spielt '+p.n+'?')],
-['Länder-Quiz','Für welches Land spielt er?',attr('c',p=>'Für welches Land spielt '+p.n+'?')],
+['Verein-Quiz','12 Runden: Erkenne den Verein anhand des Spielerfotos.',()=>attributeChallenge('club')],
+['Länder-Quiz','12 Runden: Ordne Spieler ihrer Nationalmannschaft zu.',()=>attributeChallenge('c')],
 ['Der Außenseiter','Einer passt nicht dazu.',odd],
 ['WM-2026-Quiz','Alles rund um das Turnier.',fixed(WM)],
 ['Titel und Preise','Ballon d’Or und mehr.',fixed(TITEL)]];
 function start(g){run++;clearInterval(timer);cur=g;g[2]();window.scrollTo(0,0)}
-function menu(){run++;clearInterval(timer);const day=Math.floor(Date.now()/864e5),d=day%7;
-  const tile=(g,i)=>`<button data-g="${i}" class="t${i<7?' top':''}"><b>${g[0]}</b><span>${g[1]}</span><em>Rekord ${store.get(g[0])}</em></button>`;
-  app.innerHTML=`<header><p>${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Anstoß</h1><div class="faces">${['Harry Kane','Kylian Mbappé','Lamine Yamal','Erling Haaland','Jude Bellingham'].map(n=>`<span class="av" data-n="${n}"></span>`).join('')}</div></header>
-  <button data-g="${d}" class="daily"><small>Spiel des Tages</small><b>${GAMES[d][0]}</b><span>${GAMES[d][1]}</span></button>
-  <h3>Die Beliebtesten</h3><div class="g menu">${GAMES.slice(0,7).map(tile).join('')}</div><h3>Mehr Spiele</h3><div class="g menu">${GAMES.slice(7).map((g,i)=>tile(g,i+7)).join('')}</div>
-  <p class="m c"><span id="src">${status()}</span><br>${ALL.length} Spieler · Stand 24.12.2026</p>`;
-  app.querySelectorAll('.av').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GAMES[b.dataset.g]))}
+function menu(){run++;clearInterval(timer);const day=Math.floor(Date.now()/864e5),d=day%GAMES.length;
+ const tags=['FOTO-RÄTSEL','LOGIK','TEAMPLAY','KATEGORIEN','KARRIERE','TAKTIK','DUELL','FOTO-QUIZ','ZOOM','TRANSFER','VERGLEICH','HINWEISE','WORTSPIEL','ZEITDRUCK','WISSEN','QUIZ','QUIZ','KNOBELN','WM-SPECIAL','FUSSBALLWISSEN'];
+ const artPlayers=['Kylian Mbappé','Lamine Yamal','Jude Bellingham','Erling Haaland','Cristiano Ronaldo','Lionel Messi','Jamal Musiala','Vinícius Júnior','Harry Kane','Karim Adeyemi','Pedri','Ronaldinho','Bukayo Saka','Florian Wirtz','Zinédine Zidane','Kaká','Nico Williams','Toni Kroos','Thierry Henry','Kevin De Bruyne'];
+ const tile=(g,i,featured=false)=>{const player=ALL.find(p=>p.n===artPlayers[i%artPlayers.length])||ALL[(i*13+7)%ALL.length],initials=player.n.split(' ').map(x=>x[0]).join('');return `<button data-g="${i}" class="t tile-${i%10}${featured?' featured-tile':''}"><span class="tile-index">${String(i+1).padStart(2,'0')} <i>/ ANSTOSS</i></span><span class="tile-tag">${tags[i]||'SPIELMODUS'}</span><div class="tile-player" data-player="${player.n}"><b>${initials}</b></div><div class="tile-orbit"></div><div class="tile-copy"><b>${g[0]}</b><span>${g[1]}</span><em>Spielen <span>·</span> Rekord ${store.get(g[0])}</em></div></button>`};
+ const featuredIndex=0,featured=GAMES[featuredIndex];
+ app.innerHTML=`<div class="topline"><span class="brand-mark">A</span><span>ANSTOSS <i>FOOTBALL GAMES</i></span><span class="topline-date">${new Date().toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}</span></div>
+ <header class="hub-hero"><div class="hero-copy"><p>DEIN FUSSBALL. DEINE CHALLENGE.</p><h1>Anstoß<span>.</span></h1><div class="hero-sub">Das Spielezentrum für echte Fußballkenner.</div><div class="hero-stats"><span><b>${ALL.length}</b> Spieler</span><span><b>${GAMES.length}</b> Spielmodi</span><span><b>∞</b> Herausforderungen</span></div></div><div class="hero-players">${['Kylian Mbappé','Lamine Yamal','Cristiano Ronaldo'].map(n=>`<span class="hero-player" data-n="${n}"></span>`).join('')}</div></header>
+ <section class="daily-feature"><div class="daily-label"><span>HEUTE IM FOKUS</span><span>★ DAILY PICK</span></div><div class="daily-main"><div><small>SPIEL DES TAGES</small><h2>${GAMES[d][0]}</h2><p>${GAMES[d][1]}</p><button class="daily-play" data-g="${d}">Jetzt spielen <b>↗</b></button></div><div class="daily-art">${['Erling Haaland','Jude Bellingham'].map(n=>`<span data-n="${n}"></span>`).join('')}</div></div></section>
+ <div class="section-heading"><div><p>FINDE DEIN SPIEL</p><h2>Highlights</h2></div><span>01 — ${String(Math.min(6,GAMES.length)).padStart(2,'0')}</span></div><div class="g menu highlight-grid">${GAMES.slice(0,6).map((g,i)=>tile(g,i,i===0)).join('')}</div>
+ <div class="section-heading all-heading"><div><p>ALLE HERAUSFORDERUNGEN</p><h2>Spiele entdecken</h2></div><span>${GAMES.length} MODI</span></div><div class="g menu all-grid">${GAMES.slice(6).map((g,i)=>tile(g,i+6)).join('')}</div>
+ <footer class="hub-footer"><span class="brand-mark">A</span><div><b>ANSTOSS</b><p><span id="src">${status()}</span></p><small>Fußballwissen trifft Spieltrieb.</small></div></footer>`;
+ app.querySelectorAll('.hero-player').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('.daily-art [data-n]').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('[data-player]').forEach(fill);app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GAMES[+b.dataset.g]));
+}
 menu();loadPhotos();
 </script></body></html>
