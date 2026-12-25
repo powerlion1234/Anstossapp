@@ -1,0 +1,325 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Anstoß</title>
+<meta name="claude:search" content="Fußball-Spielezentrum mit 20 Spielen wie Wer ist das, Grid, Bingo, Verbindungen und Missing XI, mit Spielerfotos von Wikipedia.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet"><style>
+:root{--bg:#f4f2ee;--card:#fff;--line:#ddd8cf;--fg:#17181a;--mute:#6b6a66;--acc:#b4461f;--ok:#2f6b47;--mid:#9a7414;--bad:#a93a32;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 Inter,system-ui,sans-serif}main{max-width:560px;margin:auto;padding:16px 14px 40px}
+h1{font:800 46px/1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase}h2{font-size:21px;margin:14px 0 10px;letter-spacing:-.02em}h3{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute);margin:24px 0 10px}p{margin:8px 0}.m{color:var(--mute);font-size:13px}.c{text-align:center;margin-top:20px}
+button,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}button{cursor:pointer;font-weight:600}button:active{transform:scale(.97)}button:disabled{opacity:.55}input{width:100%;font-size:16px}input:focus{outline:2px solid var(--acc)}
+header{background:#17181a;color:#fff;border-radius:20px;padding:18px 16px 0;overflow:hidden;position:relative}header p{font-size:12px;color:#c9c6c0}.faces{display:flex;justify-content:center;margin-top:10px}.faces .av{width:76px;height:96px;margin:0 -4px;border-radius:40px 40px 0 0;border:2px solid #17181a;border-bottom:0}
+.av{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#e8e4dd;margin:0 auto 4px}.av img,.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}.av b{font-size:14px;color:var(--mute)}
+.daily{display:block;width:100%;text-align:left;margin-top:12px;border-left:5px solid var(--acc);padding:16px}.daily b{display:block;font-size:24px}.daily small{text-transform:uppercase;letter-spacing:.1em}.daily span{font-weight:500}
+.g{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}.g4 button{padding:6px 2px;font-size:11px;overflow-wrap:anywhere}
+.t{text-align:left;min-height:118px;display:flex;flex-direction:column;gap:4px}.t b{font-size:16px;line-height:1.15}.t span{font-weight:400;font-size:12px;color:var(--mute)}.t em{margin-top:auto;font:11px monospace;color:var(--acc)}.t.top{border-top:3px solid var(--fg)}
+#back{padding:8px 14px}.ok{background:var(--ok)!important;color:#fff}.bad{background:var(--bad)!important;color:#fff}.mid{background:var(--mid)!important;color:#fff}.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.sel{outline:2px solid var(--acc)}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0;font-size:11px;text-align:center}.row div{background:var(--card);border-radius:8px;padding:8px 2px;overflow-wrap:anywhere;display:grid;place-items:center}.row.head div{background:none;color:var(--mute);padding:2px}
+.ph{width:190px;height:230px;margin:10px auto 4px;overflow:hidden;border-radius:18px;background:var(--card);display:grid;place-items:center;border:1px solid var(--line)}.ph b{font-size:52px;color:var(--mute)}.ph.big{width:220px;height:270px}
+.cr{font-size:10px;color:var(--mute);text-align:center}.cr a{color:inherit}#who{text-align:center}#who .ph{width:150px;height:180px}
+.l{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}.l span{min-width:34px;text-align:center;padding:8px 4px;border-radius:8px;background:var(--card);font-weight:800}
+.pitch{background:#4a5a50;color:#fff;border-radius:16px;padding:20px 6px;display:grid;gap:22px;margin-bottom:10px}.pitch div{display:flex;justify-content:space-around;gap:4px}.pitch span{background:#0008;border-radius:8px;padding:6px;font-size:11px}.pitch .hole{background:#ffd84d;color:#000;font-weight:800}
+ol{display:grid;grid-template-columns:1fr 1fr;gap:6px;list-style-position:inside}li{background:var(--card);border-radius:8px;padding:8px}.msg{min-height:24px;text-align:center;font-weight:700;color:var(--acc);margin:10px 0}
+</style></head><body><main id="app"></main><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
+const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
+Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
+Lamine Yamal|Spanien|Barcelona|Sturm|2007|
+Erling Haaland|Norwegen|Man City|Sturm|2000|Molde,Salzburg,Dortmund
+Jude Bellingham|England|Real Madrid|Mittelfeld|2003|Birmingham,Dortmund
+Vinícius Júnior|Brasilien|Real Madrid|Sturm|2000|Flamengo
+Michael Olise|Frankreich|Bayern|Sturm|2001|Reading,Crystal Palace
+Ousmane Dembélé|Frankreich|PSG|Sturm|1997|Rennes,Dortmund,Barcelona
+Khvicha Kvaratskhelia|Georgien|PSG|Sturm|2001|Rubin Kasan,Napoli
+Vitinha|Portugal|PSG|Mittelfeld|2000|Porto,Wolves||Vitinha_(footballer,_born_February_2000)
+Achraf Hakimi|Marokko|PSG|Abwehr|1998|Real Madrid,Dortmund,Inter
+Ferran Torres|Spanien|PSG|Sturm|2000|Valencia,Man City,Barcelona
+Pedri|Spanien|Barcelona|Mittelfeld|2002|Las Palmas
+Raphinha|Brasilien|Barcelona|Sturm|1996|Sporting,Rennes,Leeds
+Rodri|Spanien|Barcelona|Mittelfeld|1996|Villarreal,Atlético,Man City||Rodri_(footballer,_born_1996)
+Anthony Gordon|England|Barcelona|Sturm|2001|Everton,Newcastle||Anthony_Gordon_(footballer)
+Pau Cubarsí|Spanien|Barcelona|Abwehr|2007|
+Jamal Musiala|Deutschland|Bayern|Mittelfeld|2003|
+Joshua Kimmich|Deutschland|Bayern|Mittelfeld|1995|Leipzig,Stuttgart
+Manuel Neuer|Deutschland|Bayern|Tor|1986|Schalke
+Luis Díaz|Kolumbien|Bayern|Sturm|1997|Porto,Liverpool||Luis_Díaz_(footballer,_born_1997)
+Federico Valverde|Uruguay|Real Madrid|Mittelfeld|1998|Peñarol
+Thibaut Courtois|Belgien|Real Madrid|Tor|1992|Genk,Atlético,Chelsea
+Trent Alexander-Arnold|England|Real Madrid|Abwehr|1998|Liverpool
+Ibrahima Konaté|Frankreich|Real Madrid|Abwehr|1999|Sochaux,Leipzig,Liverpool
+Arda Güler|Türkei|Real Madrid|Mittelfeld|2005|Fenerbahçe
+Yan Diomande|Elfenbeinküste|Real Madrid|Sturm|2006|Leipzig
+Bukayo Saka|England|Arsenal|Sturm|2001|
+Declan Rice|England|Arsenal|Mittelfeld|1999|West Ham
+William Saliba|Frankreich|Arsenal|Abwehr|2001|Saint-Étienne,Marseille
+Martin Ødegaard|Norwegen|Arsenal|Mittelfeld|1998|Real Madrid
+Viktor Gyökeres|Schweden|Arsenal|Sturm|1998|Brighton,Coventry,Sporting
+Bruno Guimarães|Brasilien|Arsenal|Mittelfeld|1997|Lyon,Newcastle
+Phil Foden|England|Man City|Mittelfeld|2000|
+Rúben Dias|Portugal|Man City|Abwehr|1997|Benfica
+Gianluigi Donnarumma|Italien|Man City|Tor|1999|Milan,PSG
+Enzo Fernández|Argentinien|Man City|Mittelfeld|2001|River Plate,Benfica,Chelsea
+Elliot Anderson|England|Man City|Mittelfeld|2002|Newcastle,Nottingham||Elliot_Anderson_(footballer)
+Florian Wirtz|Deutschland|Liverpool|Mittelfeld|2003|Leverkusen
+Alexander Isak|Schweden|Liverpool|Sturm|1999|Dortmund,Real Sociedad,Newcastle
+Virgil van Dijk|Niederlande|Liverpool|Abwehr|1991|Celtic,Southampton
+Bradley Barcola|Frankreich|Liverpool|Sturm|2002|Lyon,PSG
+Morgan Rogers|England|Chelsea|Mittelfeld|2002|Middlesbrough,Aston Villa||Morgan_Rogers_(footballer)
+Sandro Tonali|Italien|Tottenham|Mittelfeld|2000|Brescia,Milan,Newcastle
+Bruno Fernandes|Portugal|Man United|Mittelfeld|1994|Udinese,Sporting||Bruno_Fernandes_(footballer,_born_1994)
+Mohamed Salah|Ägypten|Trabzonspor|Sturm|1992|Basel,Chelsea,Roma,Liverpool
+Robert Lewandowski|Polen|Chicago Fire|Sturm|1988|Lech Posen,Dortmund,Bayern,Barcelona
+Lionel Messi|Argentinien|Inter Miami|Sturm|1987|Barcelona,PSG
+Cristiano Ronaldo|Portugal|Al-Nassr|Sturm|1985|Sporting,Man United,Real Madrid,Juventus
+Antoine Griezmann|Frankreich|Orlando City|Sturm|1991|Real Sociedad,Atlético,Barcelona
+Kevin De Bruyne|Belgien|Napoli|Mittelfeld|1991|Genk,Chelsea,Wolfsburg,Man City
+Lautaro Martínez|Argentinien|Inter|Sturm|1997|Racing
+Julián Álvarez|Argentinien|Atlético|Sturm|2000|River Plate,Man City
+Victor Osimhen|Nigeria|Galatasaray|Sturm|1998|Wolfsburg,Lille,Napoli
+Son Heung-min|Südkorea|Los Angeles FC|Sturm|1992|Hamburg,Leverkusen,Tottenham
+Leon Goretzka|Deutschland|Aston Villa|Mittelfeld|1995|Bochum,Schalke,Bayern
+Gabriel Martinelli|Brasilien|Al-Hilal|Sturm|2001|Arsenal||Gabriel_Martinelli`;
+const P=RAW.split('\n').map(l=>{const[n,c,club,pos,y,old,,w]=l.split('|');const o=l.split('|');return{n,c,club,pos,y:+y,path:[...(old?old.split(','):[]),club],w:(o.length>6?o[o.length-1]:'')||n.replace(/ /g,'_')}});
+// Sommertransfers 2026, Ablöse in Mio. Pfund (Football365, 04.09.2026)
+const FEES=[['Enzo Fernández',125],['Morgan Rogers',117],['Elliot Anderson',116],['Yan Diomande',107],['Bradley Barcola',106],['Sandro Tonali',92.5],['Mateus Fernandes',85],['Ayyoub Bouaddi',81],['Bruno Guimarães',75],['Anthony Gordon',69.3],['Carlos Baleba',65],['Gonçalo Ramos',63.7],['Iliman Ndiaye',60],['Crysencio Summerville',55],['Jan Paul van Hecke',52],['Tijjani Reijnders',52.3]];
+const WM=[['Wer wurde 2026 Weltmeister?','Spanien','Argentinien','Frankreich','England'],['Wie endete das WM-Finale 2026?','1:0 für Spanien','2:1 für Spanien','1:0 für Argentinien','3:2 für Spanien'],['Wer gewann den Goldenen Schuh?','Mbappé','Messi','Haaland','Kane'],['Wie viele Tore schoss der Torschützenkönig?','10','8','7','12'],['Wer bekam den Goldenen Ball?','Rodri','Messi','Yamal','Mbappé'],['Wer war bester Torwart der WM?','Unai Simón','Emiliano Martínez','Courtois','Neuer'],['Wer war bester junger Spieler?','Pau Cubarsí','Lamine Yamal','Arda Güler','Diomande'],['Wer wurde WM-Vierter?','Frankreich','England','Brasilien','Portugal']];
+const TITEL=[['Wer gewann den Ballon d’Or 2026?','Harry Kane','Mbappé','Lamine Yamal','Messi'],['Wer wurde 2026 Zweiter beim Ballon d’Or?','Mbappé','Lamine Yamal','Messi','Rodri'],['Wer gewann den Ballon d’Or Féminin 2026?','Alexia Putellas','Aitana Bonmatí','Ewa Pajor','Khadija Shaw'],['Wo fand die Ballon-d’Or-Gala 2026 statt?','London','Paris','Madrid','Zürich'],['Wer bekam 2026 den Sócrates-Preis?','Bukayo Saka','Vinícius Júnior','Marcus Rashford','Son Heung-min'],['Wer gewann den Ballon d’Or 2025?','Ousmane Dembélé','Lamine Yamal','Vitinha','Salah'],['Wer gewann den Ballon d’Or 2024?','Rodri','Vinícius Júnior','Bellingham','Carvajal'],['Wie oft hat Messi den Ballon d’Or gewonnen?','8','7','6','9']];
+// Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
+const MORE=`Gavi|Spanien|Barcelona|Mittelfeld|2004|||Gavi_(footballer)
+Frenkie de Jong|Niederlande|Barcelona|Mittelfeld|1997|Ajax
+Jules Koundé|Frankreich|Barcelona|Abwehr|1998|Bordeaux,Sevilla
+Dani Olmo|Spanien|Barcelona|Mittelfeld|1998|Dinamo Zagreb,Leipzig
+Aurélien Tchouaméni|Frankreich|Real Madrid|Mittelfeld|2000|Bordeaux,Monaco
+Éder Militão|Brasilien|Real Madrid|Abwehr|1998|São Paulo,Porto
+Antonio Rüdiger|Deutschland|Real Madrid|Abwehr|1993|Stuttgart,Roma,Chelsea
+Rodrygo|Brasilien|Real Madrid|Sturm|2001|Santos
+Dayot Upamecano|Frankreich|Bayern|Abwehr|1998|Salzburg,Leipzig
+Jonathan Tah|Deutschland|Bayern|Abwehr|1996|Hamburg,Leverkusen
+Alphonso Davies|Kanada|Bayern|Abwehr|2000|Vancouver
+Aleksandar Pavlović|Deutschland|Bayern|Mittelfeld|2004|
+Nico Schlotterbeck|Deutschland|Dortmund|Abwehr|1999|Freiburg
+Serhou Guirassy|Guinea|Dortmund|Sturm|1996|Stuttgart
+Gregor Kobel|Schweiz|Dortmund|Tor|1997|Stuttgart
+Marquinhos|Brasilien|PSG|Abwehr|1994|Corinthians,Roma
+Nuno Mendes|Portugal|PSG|Abwehr|2002|Sporting|Nuno_Mendes_(footballer,_born_2002)
+João Neves|Portugal|PSG|Mittelfeld|2004|Benfica
+Désiré Doué|Frankreich|PSG|Sturm|2005|Rennes
+Gabriel Magalhães|Brasilien|Arsenal|Abwehr|1997|Lille
+David Raya|Spanien|Arsenal|Tor|1995|Brentford
+Jurriën Timber|Niederlande|Arsenal|Abwehr|2001|Ajax
+Kai Havertz|Deutschland|Arsenal|Sturm|1999|Leverkusen,Chelsea
+Martín Zubimendi|Spanien|Arsenal|Mittelfeld|1999|Real Sociedad
+Rayan Cherki|Frankreich|Man City|Mittelfeld|2003|Lyon
+Joško Gvardiol|Kroatien|Man City|Abwehr|2002|Dinamo Zagreb,Leipzig
+Jérémy Doku|Belgien|Man City|Sturm|2002|Anderlecht,Rennes
+Moisés Caicedo|Ecuador|Chelsea|Mittelfeld|2001|Brighton
+Cole Palmer|England|Chelsea|Mittelfeld|2002|Man City
+Benjamin Šeško|Slowenien|Man United|Sturm|2003|Salzburg,Leipzig
+Matheus Cunha|Brasilien|Man United|Sturm|1999|Leipzig,Hertha,Atlético,Wolves
+Bryan Mbeumo|Kamerun|Man United|Sturm|1999|Brentford
+Alexis Mac Allister|Argentinien|Liverpool|Mittelfeld|1998|Brighton
+Ryan Gravenberch|Niederlande|Liverpool|Mittelfeld|2002|Ajax,Bayern
+Dominik Szoboszlai|Ungarn|Liverpool|Mittelfeld|2000|Salzburg,Leipzig
+Nicolò Barella|Italien|Inter|Mittelfeld|1997|Cagliari
+Marcus Thuram|Frankreich|Inter|Sturm|1997|Gladbach
+Alessandro Bastoni|Italien|Inter|Abwehr|1999|Atalanta
+Scott McTominay|Schottland|Napoli|Mittelfeld|1996|Man United
+Christian Pulisic|USA|Milan|Sturm|1998|Dortmund,Chelsea
+Kenan Yıldız|Türkei|Juventus|Sturm|2005|
+Nico Williams|Spanien|Athletic|Sturm|2002|
+Mikel Oyarzabal|Spanien|Real Sociedad|Sturm|1997|
+Leroy Sané|Deutschland|Galatasaray|Sturm|1996|Schalke,Man City,Bayern
+Riyad Mahrez|Algerien|Al-Ahli|Sturm|1991|Leicester,Man City
+Thomas Müller|Deutschland|Vancouver|Sturm|1989|Bayern|Thomas_Müller`;
+// Legenden nach dem Karriereende
+const LEGENDS=`Zinédine Zidane|Frankreich|Mittelfeld|1972|Cannes,Bordeaux,Juventus,Real Madrid
+Ronaldinho|Brasilien|Mittelfeld|1980|Grêmio,PSG,Barcelona,Milan
+Ronaldo Nazário|Brasilien|Sturm|1976|PSV,Barcelona,Inter,Real Madrid,Milan|Ronaldo_(Brazilian_footballer)
+Kaká|Brasilien|Mittelfeld|1982|São Paulo,Milan,Real Madrid
+David Beckham|England|Mittelfeld|1975|Man United,Real Madrid,LA Galaxy,Milan,PSG
+Thierry Henry|Frankreich|Sturm|1977|Monaco,Juventus,Arsenal,Barcelona
+Andrés Iniesta|Spanien|Mittelfeld|1984|Barcelona,Vissel Kobe
+Xavi|Spanien|Mittelfeld|1980|Barcelona,Al-Sadd
+Gianluigi Buffon|Italien|Tor|1978|Parma,Juventus,PSG
+Andrea Pirlo|Italien|Mittelfeld|1979|Brescia,Inter,Milan,Juventus
+Francesco Totti|Italien|Sturm|1976|Roma
+Frank Lampard|England|Mittelfeld|1978|West Ham,Chelsea,Man City
+Steven Gerrard|England|Mittelfeld|1980|Liverpool,LA Galaxy
+Wayne Rooney|England|Sturm|1985|Everton,Man United
+Didier Drogba|Elfenbeinküste|Sturm|1978|Marseille,Chelsea,Galatasaray
+Samuel Eto'o|Kamerun|Sturm|1981|Mallorca,Barcelona,Inter,Chelsea
+Zlatan Ibrahimović|Schweden|Sturm|1981|Malmö,Ajax,Juventus,Inter,Barcelona,Milan,PSG,Man United
+Toni Kroos|Deutschland|Mittelfeld|1990|Bayern,Leverkusen,Real Madrid
+Philipp Lahm|Deutschland|Abwehr|1983|Bayern,Stuttgart
+Bastian Schweinsteiger|Deutschland|Mittelfeld|1984|Bayern,Man United,Chicago Fire
+Miroslav Klose|Deutschland|Sturm|1978|Kaiserslautern,Werder Bremen,Bayern,Lazio
+Franck Ribéry|Frankreich|Sturm|1983|Marseille,Bayern,Fiorentina
+Arjen Robben|Niederlande|Sturm|1984|Groningen,PSV,Chelsea,Real Madrid,Bayern
+Carles Puyol|Spanien|Abwehr|1978|Barcelona
+Iker Casillas|Spanien|Tor|1981|Real Madrid,Porto
+Paolo Maldini|Italien|Abwehr|1968|Milan
+Luís Figo|Portugal|Mittelfeld|1972|Sporting,Barcelona,Real Madrid,Inter
+Gareth Bale|Wales|Sturm|1989|Southampton,Tottenham,Real Madrid,Los Angeles FC
+Eden Hazard|Belgien|Sturm|1991|Lille,Chelsea,Real Madrid
+Sergio Agüero|Argentinien|Sturm|1988|Independiente,Atlético,Man City,Barcelona
+Pelé|Brasilien|Sturm|1940|Santos,New York Cosmos
+Diego Maradona|Argentinien|Sturm|1960|Boca Juniors,Barcelona,Napoli,Sevilla
+Johan Cruyff|Niederlande|Sturm|1947|Ajax,Barcelona,Feyenoord
+Mesut Özil|Deutschland|Mittelfeld|1988|Schalke,Werder Bremen,Real Madrid,Arsenal,Fenerbahçe`;
+const FULL={Bayern:'FC Bayern München',Barcelona:'FC Barcelona','Man City':'Manchester City','Man United':'Manchester United',Dortmund:'Borussia Dortmund',PSG:'Paris Saint-Germain',Arsenal:'FC Arsenal',Liverpool:'FC Liverpool',Chelsea:'FC Chelsea',Tottenham:'Tottenham Hotspur',Inter:'Inter Mailand',Milan:'AC Mailand',Napoli:'SSC Neapel',Juventus:'Juventus Turin',Atlético:'Atlético Madrid',Roma:'AS Rom',Leipzig:'RB Leipzig',Leverkusen:'Bayer 04 Leverkusen',Stuttgart:'VfB Stuttgart',Schalke:'FC Schalke 04',Monaco:'AS Monaco',Porto:'FC Porto',Sporting:'Sporting Lissabon',Benfica:'Benfica Lissabon',Ajax:'Ajax Amsterdam',Newcastle:'Newcastle United',Gladbach:'Borussia Mönchengladbach',Salzburg:'RB Salzburg',Athletic:'Athletic Bilbao'};
+const full=c=>FULL[c]||c;
+P.forEach(p=>{p.club=full(p.club);p.path=p.path.map(full)});
+MORE.split('\n').forEach(l=>{const a=l.split('|'),club=full(a[2]);P.push({n:a[0],c:a[1],club,pos:a[3],y:+a[4],path:[...(a[5]?a[5].split(',').map(full):[]),club],w:a.length>6&&a[a.length-1]?a[a.length-1]:a[0].replace(/ /g,'_')})});
+const LEG=LEGENDS.split('\n').map(l=>{const[n,c,pos,y,old,w]=l.split('|');return{n,c,pos,y:+y,club:'Karriereende',path:old.split(',').map(full),w:w||n.replace(/ /g,'_'),legend:true}});
+const ALL=[...P,...LEG];
+const WINNERS=['Michael Owen','Ronaldo Nazário','Pavel Nedvěd','Andriy Shevchenko','Ronaldinho','Fabio Cannavaro','Kaká','Cristiano Ronaldo','Lionel Messi','Luka Modrić','Karim Benzema','Rodri','Ousmane Dembélé','Harry Kane'];
+const LINEUPS=[['Deutschland, WM-Finale 2014','Neuer,Lahm,Boateng,Hummels,Höwedes,Kramer,Schweinsteiger,Müller,Kroos,Özil,Klose'],['Spanien, WM-Finale 2010','Casillas,Ramos,Piqué,Puyol,Capdevila,Busquets,Alonso,Iniesta,Xavi,Pedro,Villa'],['Argentinien, WM-Finale 2022','Martínez,Molina,Romero,Otamendi,Tagliafico,De Paul,Fernández,Mac Allister,Messi,Álvarez,Di María'],['FC Bayern München, CL-Finale 2013','Neuer,Lahm,Boateng,Dante,Alaba,Martínez,Schweinsteiger,Robben,Müller,Ribéry,Mandžukić'],['FC Liverpool, CL-Finale 2019','Alisson,Alexander-Arnold,Matip,Van Dijk,Robertson,Henderson,Fabinho,Wijnaldum,Salah,Firmino,Mané']];
+
+const app=document.getElementById('app'),$=s=>app.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a},one=a=>a[rnd(a.length)];
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[øØ]/g,'o').replace(/ı/g,'i').replace(/[łŁ]/g,'l').replace(/[đĐ]/g,'d').replace(/ß/g,'ss').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const ALIAS={cr7:'Cristiano Ronaldo',cristiano:'Cristiano Ronaldo',r9:'Ronaldo Nazário',dinho:'Ronaldinho',lm10:'Lionel Messi','la pulga':'Lionel Messi',kdb:'Kevin De Bruyne',vini:'Vinícius Júnior','vini jr':'Vinícius Júnior',taa:'Trent Alexander-Arnold',trent:'Trent Alexander-Arnold',lewa:'Robert Lewandowski',lewy:'Robert Lewandowski',kvara:'Khvicha Kvaratskhelia',zlatan:'Zlatan Ibrahimović',ibra:'Zlatan Ibrahimović',zizou:'Zinédine Zidane',vvd:'Virgil van Dijk',mbappe:'Kylian Mbappé',haland:'Erling Haaland',donnaruma:'Gianluigi Donnarumma',sonny:'Son Heung-min',son:'Son Heung-min'};
+function find(text){const q=norm(text);if(!q)return[];if(ALIAS[q])return ALL.filter(p=>p.n===ALIAS[q]);
+  const full=ALL.filter(p=>norm(p.n)===q);if(full.length)return full;
+  const word=ALL.filter(p=>{const w=norm(p.n).split(' ');return w.includes(q)||w.slice(1).join(' ')===q});if(word.length)return word;
+  return q.length<3?[]:ALL.filter(p=>norm(p.n).includes(q))}
+const is=(name,text)=>{const q=norm(text),n=norm(name),w=n.split(' ');return !!q&&(n===q||w.includes(q)||w.slice(1).join(' ')===q||norm(ALIAS[q]||'')===n)};
+const last=p=>norm(p.n.split(' ').pop()).replace(/[^a-z]/g,'');
+const uniq=k=>[...new Set(P.map(p=>p[k]))];
+const store={get(k){try{return+localStorage.getItem('anstoss-'+k)||0}catch(e){return 0}},set(k,v){try{localStorage.setItem('anstoss-'+k,v)}catch(e){}}};
+let run=0,cur=null,timer=0;
+// Fotos: gebündelt von Wikipedia (Wikimedia), je 50 Titel pro Anfrage
+const IMG={};
+async function loadPhotos(){if(window.PHOTOS){Object.assign(IMG,window.PHOTOS);document.querySelectorAll('[data-player]').forEach(fill);const e=document.getElementById('src');if(e)e.textContent=status();return}for(let i=0;i<ALL.length;i+=50){const part=ALL.slice(i,i+50);try{
+  const d=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilimit=50&titles='+encodeURIComponent(part.map(p=>p.w).join('|')))).json();
+  const to={};[...(d.query.normalized||[]),...(d.query.redirects||[])].forEach(x=>to[x.from]=x.to);const pages=Object.values(d.query.pages);
+  part.forEach(p=>{let t=p.w;for(let k=0;k<3&&to[t];k++)t=to[t];const hit=pages.find(x=>x.title===t||x.title===t.replace(/_/g,' '));if(hit&&hit.thumbnail)IMG[p.n]=hit.thumbnail.source});
+  document.querySelectorAll('[data-player]').forEach(fill)}catch(e){await jsonp(part)}}
+  const s=document.getElementById('src');if(s)s.textContent=status()}
+// Zweiter Weg, falls fetch blockiert ist
+function jsonp(part){return new Promise(done=>{const t=document.createElement('script');window.wikiCb=d=>{const pages=Object.values(d.query.pages);part.forEach(p=>{const n=p.w.replace(/_/g,' '),h=pages.find(x=>x.title===n);if(h&&h.thumbnail)IMG[p.n]=h.thumbnail.source});done()};t.onerror=()=>done();t.src='https://en.wikipedia.org/w/api.php?action=query&format=json&callback=wikiCb&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilimit=50&titles='+encodeURIComponent(part.map(p=>p.w).join('|'));document.head.append(t)})}
+const status=()=>Object.keys(IMG).length?Object.keys(IMG).length+' Fotos von Wikipedia geladen':'Keine Fotos: In der Vorschau der Claude-App ist das Netz gesperrt. Installiere die APK.';
+function fill(el){const p=ALL.find(x=>x.n===el.dataset.player),u=IMG[p.n];if(!u||el.querySelector('img'))return;const i=new Image();i.src=u;i.alt=el.dataset.hide?'Gesuchter Spieler':p.n;i.style.cssText=el.dataset.style||'';i.onload=()=>{el.querySelector('b')?.remove();el.prepend(i);i.style.cssText=el.dataset.style||''}}
+function photo(el,p,style='',hide=false){el.dataset.player=p.n;el.dataset.style=style;if(hide)el.dataset.hide=1;el.innerHTML=`<b>${hide?'?':p.n.split(' ').map(x=>x[0]).join('')}</b>`;
+  const c=el.nextElementSibling;if(c&&c.className==='cr')c.innerHTML=hide?'Foto: Wikipedia':`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank">Foto und Lizenz: Wikipedia</a>`;fill(el)}
+const pics=()=>{const a=ALL.filter(p=>IMG[p.n]);return a.length>20?a:ALL};
+const say=t=>{const m=$('.msg');if(m)m.textContent=t};
+function screen(html){app.innerHTML=`<button id="back">Zurück</button> <span class="m">Rekord: ${store.get(cur[0])}</span><h2>${cur[0]}</h2><p class="m">${cur[1]}</p>${html}<p class="msg" role="status"></p>`;$('#back').onclick=menu}
+function score(v){if(v>store.get(cur[0])){store.set(cur[0],v)}}
+function again(){const b=document.createElement('button');b.textContent='Neue Runde';b.onclick=()=>start(cur);app.append(b)}
+// Eingabe mit Spielervorschlägen
+function ask(fn){const d=document.createElement('div');d.innerHTML=`<input placeholder="Vorname, Nachname oder Spitzname" aria-label="Spieler" autocomplete="off"><div class="sug"></div><p><button class="go">Raten</button></p>`;$('.msg').before(d);
+  const i=d.querySelector('input'),box=d.querySelector('.sug'),pick=p=>{i.value='';box.innerHTML='';fn(p)};
+  const show=list=>{box.innerHTML='';list.slice(0,6).forEach(p=>{const b=document.createElement('button');b.textContent=p.n;b.onclick=()=>pick(p);box.append(b)})};
+  i.oninput=()=>show(norm(i.value).length<2?[]:find(i.value));
+  const go=()=>{const l=find(i.value);if(l.length===1)pick(l[0]);else{show(l);say(l.length?'Mehrere passen, tippe einen an.':'Diesen Spieler kenne ich nicht.')}};d.querySelector('.go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};return d}
+function end(box,won,p,pts){box.remove();say((won?'Richtig: ':'Gesucht war ')+p.n);if(won)score(pts);again()}
+// Mehrfachauswahl in 10 Runden
+function quiz(make,rounds=10){let k=0,pts=0;const next=()=>{if(k===rounds){screen(`<h2>${pts} von ${rounds}</h2>`);score(pts);return again()}
+  const q=make(k);screen(`<p class="m">Frage ${k+1} von ${rounds}, ${pts} Punkte</p>${q.p?'<div class="ph"></div><p class="cr"></p>':''}<h2>${q.q}</h2><div class="g">${q.o.map(o=>`<button>${o}</button>`).join('')}</div>`);
+  if(q.p)photo($('.ph'),q.p);const bs=[...app.querySelectorAll('.g button')];
+  bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>{x.disabled=true;if(x.textContent===String(q.a))x.classList.add('ok')});if(b.textContent===String(q.a))pts++;else b.classList.add('bad');k++;const id=run;setTimeout(()=>id===run&&next(),900)})};next()}
+const options=(a,all)=>mix([a,...mix(all.filter(x=>x!==a)).slice(0,3)]);
+const attr=(key,question,withPhoto)=>()=>{const list=mix(withPhoto?pics().filter(p=>!p.legend):P);quiz(k=>{const p=list[k];return{p:withPhoto?p:0,q:question(p),a:p[key],o:options(p[key],uniq(key))}})};
+const fixed=data=>()=>{const list=mix(data);quiz(k=>{const[q,a,...w]=list[k];return{q,a,o:mix([a,...w])}},data.length)};
+// Höher oder tiefer
+function higher(items,label,val,unit){let a=one(items),n=0;const next=()=>{let b;do b=one(items);while(b===a||val(b)===val(a));
+  screen(`<p>${label(a)}: <b>${val(a)} ${unit}</b></p><h2>${label(b)}</h2><div class="g"><button>Höher</button><button>Tiefer</button></div><p class="m">Serie: ${n}</p>`);
+  app.querySelectorAll('.g button').forEach((x,i)=>x.onclick=()=>{app.querySelectorAll('.g button').forEach(y=>y.disabled=true);const ok=(i===0)===(val(b)>val(a));say(`${label(b)}: ${val(b)} ${unit}`);if(ok){score(++n);a=b;const id=run;setTimeout(()=>id===run&&next(),1000)}else again()})};next()}
+function wordle(){const p=one(P.filter(p=>last(p).length>=4&&last(p).length<=9)),w=last(p);let tries=0;screen(`<div id="rows"></div>`);
+  const d=document.createElement('div');d.innerHTML=`<input maxlength="${w.length}" placeholder="${w.length} Buchstaben, ohne Akzente" aria-label="Nachname"><p><button>Prüfen</button></p>`;$('.msg').before(d);const i=d.querySelector('input');
+  const go=()=>{const g=norm(i.value);if(g.length!==w.length)return say(`Der Name hat ${w.length} Buchstaben.`);const rest=[...w],c=[...g].map((x,j)=>{if(x===w[j]){rest[j]=0;return'ok'}return''});[...g].forEach((x,j)=>{const k=rest.indexOf(x);if(!c[j]&&k>=0){c[j]='mid';rest[k]=0}});
+    $('#rows').insertAdjacentHTML('beforeend',`<div class="l">${[...g].map((x,j)=>`<span class="${c[j]}">${x.toUpperCase()}</span>`).join('')}</div>`);i.value='';say('');if(g===w||++tries===6)end(d,g===w,p,6-tries)};d.querySelector('button').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
+function profile(){const p=one(P);let n=0;screen(`<div class="row"><div>Land</div><div>Verein</div><div>Position</div><div>Alter</div><div>Name</div></div><div id="rows"></div>`);
+  const box=ask(g=>{const age=x=>2026-x.y,cell=(v,ok,extra='')=>`<div class="${ok?'ok':''}">${v}${extra}</div>`;
+    $('#rows').insertAdjacentHTML('afterbegin',`<div class="row">${cell(g.c,g.c===p.c)}${cell(g.club,g.club===p.club)}${cell(g.pos,g.pos===p.pos)}${cell(age(g),g.y===p.y,g.y===p.y?'':age(p)>age(g)?' ▲':' ▼')}${cell(g.n,g===p)}</div>`);if(g===p||++n===8)end(box,g===p,p,8-n)})}
+function reveal(hints,pool=ALL){const p=one(pool),h=hints(p);let k=1;screen(`<div id="h"></div><p><button id="more">Nächster Hinweis</button></p>`);
+  const show=()=>{$('#h').innerHTML=h.slice(0,k).map(x=>`<p>${x}</p>`).join('');$('#more').disabled=k>=h.length};show();$('#more').onclick=()=>{k++;show()};
+  let fails=0;const box=ask(g=>{if(g===p){$('#more').remove();end(box,true,p,h.length-k+1)}else if(++fails===4){$('#more').remove();end(box,false,p)}else{say(`Falsch, noch ${4-fails} Versuche.`);if(k<h.length){k++;show()}}})}
+function picture(mode){const p=one(pics());let step=0;const style=()=>mode==='blur'?`filter:blur(${[22,15,10,6,3][step]}px)`:`transform:scale(${[5,4,3,2.2,1.5][step]});transform-origin:50% 30%`;
+  screen(`<div class="ph"></div><p class="cr"></p>`);const el=$('.ph');el.dataset.style=style();photo(el,p,style(),true);
+  const box=ask(g=>{const ok=g===p;if(ok||step===4){el.dataset.style='';const i=el.querySelector('img');if(i)i.style.cssText='';end(box,ok,p,5-step)}else{step++;el.dataset.style=style();const i=el.querySelector('img');if(i)i.style.cssText=style();say('Falsch, das Bild wird klarer.')}})}
+function grid(){let rows,cols,sol;const clubs=[...new Set(ALL.flatMap(p=>p.path))].filter(c=>ALL.filter(p=>p.path.includes(c)).length>=8),fit=(r,c)=>ALL.filter(p=>p.path.includes(r)&&p.c===c);
+  for(let t=0;t<30000;t++){rows=mix(clubs).slice(0,3);cols=mix([...new Set(ALL.map(p=>p.c))].filter(c=>ALL.filter(p=>p.c===c).length>=8)).slice(0,3);const used=new Set();sol=rows.flatMap(r=>cols.map(c=>{const x=fit(r,c).find(p=>!used.has(p));if(x)used.add(x);return x}));if(sol.every(Boolean))break;sol=null}
+  if(!sol){rows=['Real Madrid','FC Barcelona','Manchester City'];cols=['Spanien','Frankreich','England']}
+  let sel=-1,tries=12,n=0;const done=new Set(),used=new Set();screen(`<div class="g g4"><div></div>${cols.map(c=>`<b class="m">${c}</b>`).join('')}${rows.map((r,i)=>`<b class="m">${r}</b>`+cols.map((c,j)=>`<button data-i="${i*3+j}" style="min-height:64px">?</button>`).join('')).join('')}</div><p class="m" id="t">12 Versuche. Frühere Vereine zählen.</p>`);
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-i]').forEach(x=>x.classList.remove('sel'));sel=+b.dataset.i;b.classList.add('sel')});
+  const box=ask(p=>{if(sel<0||done.has(sel))return say('Wähle zuerst ein freies Feld.');tries--;const ok=!used.has(p)&&fit(rows[sel/3|0],cols[sel%3]).includes(p),b=$(`[data-i="${sel}"]`);
+    if(ok){done.add(sel);used.add(p);b.innerHTML=`<span class="av"></span>${p.n}`;photo(b.firstChild,p);b.classList.add('ok');score(++n);say('Passt.')}else say('Passt nicht oder schon benutzt.');$('#t').textContent=tries+' Versuche übrig';if(n===9||!tries){box.remove();say(`${n} von 9 Feldern.`);again()}})}
+function connections(){const groups=mix(uniq('club').filter(c=>P.filter(p=>p.club===c).length>=4)).slice(0,4);let tiles=mix(groups.flatMap(c=>mix(P.filter(p=>p.club===c)).slice(0,4))),sel=new Set(),lives=4,found=[];
+  const draw=()=>{screen(`${found.map(c=>`<p class="ok" style="padding:8px">${c}</p>`).join('')}<div class="g g4">${tiles.map((p,i)=>`<button style="font-size:12px;overflow-wrap:anywhere" class="${sel.has(p)?'sel':''}" data-i="${i}"><span class="av" data-n="${p.n}"></span>${p.n}</button>`).join('')}</div><p class="m">Fehler übrig: ${lives}</p>`);
+    app.querySelectorAll('.av').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const p=tiles[b.dataset.i];sel.has(p)?sel.delete(p):sel.add(p);if(sel.size<4)return draw();const s=[...sel];sel.clear();
+      if(s.every(x=>x.club===s[0].club)){found.push(s[0].club);tiles=tiles.filter(x=>!s.includes(x));score(found.length);draw();if(!tiles.length){say('Alle Gruppen gefunden.');again()}}else if(--lives){draw();say('Keine Gruppe.')}else{screen(groups.map(c=>`<p>${c}</p>`).join(''));say('Verloren. Das waren die Vereine.');again()}})};draw()}
+function hangman(){const p=one(P),w=norm(p.n).toUpperCase(),got=new Set();let miss=0;screen(`<div class="l"></div><div class="g" style="grid-template-columns:repeat(7,1fr)">${[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button>${c}</button>`).join('')}</div><p class="m" id="t"></p>`);
+  const draw=()=>{$('.l').innerHTML=[...w].map(c=>`<span>${/[A-Z]/.test(c)&&!got.has(c)?'&nbsp;':c}</span>`).join('');$('#t').textContent='Fehlversuche: '+miss+' von 7'};draw();
+  app.querySelectorAll('.g button').forEach(b=>b.onclick=()=>{b.disabled=true;const c=b.textContent;got.add(c);if(!w.includes(c)){miss++;b.classList.add('bad')}else b.classList.add('ok');draw();const won=[...w].every(c=>!/[A-Z]/.test(c)||got.has(c));if(won||miss===7){app.querySelectorAll('.g button').forEach(x=>x.disabled=true);say((won?'Richtig: ':'Gesucht war ')+p.n);if(won)score(7-miss);again()}})}
+function anagram(){const p=one(P.filter(p=>last(p).length>=4));let s;do s=mix([...last(p)]).join('');while(s===last(p));screen(`<div class="l">${[...s.toUpperCase()].map(c=>`<span>${c}</span>`).join('')}</div><p class="m">Verein: ${p.club}</p>`);
+  let t=3;const box=ask(g=>{if(g===p)end(box,true,p,t);else if(!--t)end(box,false,p);else say(`Falsch, noch ${t} Versuche.`)})}
+function memory(){const list=mix(P).slice(0,8),cards=mix(list.flatMap(p=>[{p,t:p.n},{p,t:p.club+', '+p.c}]));let open=[],n=0,moves=0;screen(`<div class="g g4">${cards.map((c,i)=>`<button data-i="${i}" style="min-height:80px;font-size:12px">?</button>`).join('')}</div>`);
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(open.length>1||b.textContent!=='?')return;const c=cards[b.dataset.i];b.textContent=c.t;open.push([b,c]);if(open.length<2)return;moves++;const[[a,x],[z,y]]=open;
+    if(x.p.club===y.p.club&&x.p.c===y.p.c&&(x.t===x.p.n)!==(y.t===y.p.n)){a.classList.add('ok');z.classList.add('ok');open=[];if(++n===8){score(Math.max(1,30-moves));say(`Geschafft in ${moves} Zügen.`);again()}}else{const id=run;setTimeout(()=>{if(id!==run)return;a.textContent=z.textContent='?';open=[]},1100)}})}
+function sorting(){let n=0;const next=()=>{const years=new Set(),l=mix(P).filter(p=>!years.has(p.y)&&years.add(p.y)).slice(0,5),want=[...l].sort((a,b)=>a.y-b.y);let k=0;screen(`<div class="g" style="grid-template-columns:1fr">${l.map(p=>`<button>${p.n}</button>`).join('')}</div><p class="m">Serie: ${n}</p>`);
+  app.querySelectorAll('.g button').forEach((b,i)=>b.onclick=()=>{if(l[i]===want[k]){b.disabled=true;b.classList.add('ok');b.textContent+=' ('+l[i].y+')';if(++k===5){score(++n);const id=run;setTimeout(()=>id===run&&next(),900)}}else{b.classList.add('bad');app.querySelectorAll('.g button').forEach(x=>x.disabled=true);say(want.map(p=>p.n+' '+p.y).join(', '));again()}})};next()}
+function naming(){const club=one(uniq('club').filter(c=>P.filter(p=>p.club===c).length>=4)),all=P.filter(p=>p.club===club),got=new Set();let left=60;screen(`<h2>${club}</h2><p id="t">60 s</p><p id="got"></p>`);
+  const finish=()=>{clearInterval(timer);box.remove();say(`${got.size} von ${all.length}. Gefehlt: ${all.filter(p=>!got.has(p)).map(p=>p.n).join(', ')||'niemand'}`);again()};
+  const box=ask(p=>{if(p.club!==club)return say('Spielt nicht dort.');got.add(p);score(got.size);$('#got').textContent=[...got].map(p=>p.n).join(', ');say('Treffer.');if(got.size===all.length)finish()});
+  timer=setInterval(()=>{$('#t').textContent=--left+' s';if(left<=0)finish()},1000)}
+function bingo(){const cats=mix([...uniq('c').map(v=>['c',v]),...uniq('club').map(v=>['club',v]),...uniq('pos').map(v=>['pos',v])].filter(([k,v])=>P.filter(p=>p[k]===v).length>=3)).slice(0,9),deck=mix(P);let i=0,n=0;
+  screen(`<h2 id="who"></h2><div class="g g3">${cats.map(c=>`<button style="min-height:64px">${c[1]}</button>`).join('')}</div><p><button id="skip">Überspringen</button></p>`);
+  const show=()=>{if(n===9||i>=30){app.querySelectorAll('.g button,#skip').forEach(x=>x.disabled=true);say(n===9?'Bingo!':`Ende: ${n} von 9.`);return again()}$('#who').innerHTML=`<div class="ph"></div>${deck[i].n} <small class="m">${30-i} übrig</small>`;photo($('#who .ph'),deck[i])};
+  app.querySelectorAll('.g button').forEach((b,j)=>b.onclick=()=>{const[k,v]=cats[j];if(deck[i][k]===v){b.classList.add('ok');b.disabled=true;score(++n);say('Passt.')}else{i+=1;say('Falsch, ein Spieler verfällt.')}i++;show()});$('#skip').onclick=()=>{i++;show()};show()}
+function penalty(){let goals=0,shot=0;screen(`<p>Fünf Elfmeter. Wähle die Ecke, der Torwart errät eine.</p><div class="g g3">${['Links oben','Mitte oben','Rechts oben','Links unten','Mitte unten','Rechts unten'].map(x=>`<button style="min-height:72px">${x}</button>`).join('')}</div><p class="l" id="t"></p>`);
+  const bs=[...app.querySelectorAll('.g button')];bs.forEach((b,i)=>b.onclick=()=>{const keeper=rnd(3),ok=keeper!==i%3||(i<3&&Math.random()<.5);shot++;if(ok)goals++;say(ok?'Tor!':'Gehalten.');$('#t').insertAdjacentHTML('beforeend',`<span class="${ok?'ok':'bad'}">${ok?'Tor':'Nein'}</span>`);if(shot===5){bs.forEach(x=>x.disabled=true);score(goals);say(`${goals} von 5 verwandelt.`);again()}})}
+function odd(){quiz(()=>{const c=one(uniq('club').filter(c=>P.filter(p=>p.club===c).length>=3)),three=mix(P.filter(p=>p.club===c)).slice(0,3),x=one(P.filter(p=>p.club!==c));return{q:'Wer spielt nicht beim selben Verein wie die anderen?',a:x.n,o:mix([...three,x].map(p=>p.n))}})}
+const age=p=>2026-p.y,career=p=>[...p.path.map((c,i)=>`Station ${i+1}: <b>${c}</b>`),`Land: ${p.c}`];
+function whoareya(){const pool=pics().filter(p=>!p.legend),p=one(pool);let n=0;
+  screen(`<div class="ph big"></div><p class="cr"></p><div class="row head"><div>Land</div><div>Verein</div><div>Position</div><div>Alter</div><div>Name</div></div><div id="rows"></div>`);
+  const el=$('.ph'),blur=k=>`filter:blur(${Math.max(3,18-k*2)}px)`;photo(el,p,blur(0),true);
+  const set=s=>{el.dataset.style=s;const i=el.querySelector('img');if(i)i.style.cssText=s};
+  const box=ask(g=>{const age=x=>2026-x.y,cell=(v,ok)=>`<div class="${ok?'ok':''}">${v}</div>`;n++;
+    $('#rows').insertAdjacentHTML('afterbegin',`<div class="row">${cell(g.c,g.c===p.c)}${cell(g.club,g.club===p.club)}${cell(g.pos,g.pos===p.pos)}${cell(age(g)+(g.y===p.y?'':age(p)>age(g)?' ▲':' ▼'),g.y===p.y)}${cell(g.n,g===p)}</div>`);
+    if(g===p||n===8){set('');end(box,g===p,p,9-n)}else{set(blur(n));say(`Noch ${8-n} Versuche.`)}})}
+function missing(){const[title,raw]=one(LINEUPS),xi=raw.split(','),hole=rnd(11);let n=0;const lines=[[10],[7,8,9],[5,6],[1,2,3,4],[0]];
+  screen(`<h2>${title}</h2><div class="pitch">${lines.map(l=>`<div>${l.map(k=>`<span class="${k===hole?'hole':''}">${k===hole?'?':xi[k]}</span>`).join('')}</div>`).join('')}</div><input placeholder="Nachname des fehlenden Spielers" aria-label="Antwort"><p><button id="go">Raten</button></p>`);
+  const i=$('input'),go=()=>{const ok=is(xi[hole],i.value);n++;if(ok||n===4){$('.hole').textContent=xi[hole];$('#go').disabled=i.disabled=true;say((ok?'Richtig: ':'Gesucht war ')+xi[hole]);if(ok)score(5-n);again()}else say(`Falsch, noch ${4-n} Versuche.`);i.value=''};$('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
+function duel(){const list=ALL.map(p=>p),clubs=[...new Set(list.flatMap(p=>p.path))].filter(c=>list.filter(p=>p.path.includes(c)).length>=10),lands=[...new Set(list.map(p=>p.c))].filter(c=>list.filter(p=>p.c===c).length>=8);
+  const fit=(r,c)=>list.filter(p=>p.path.includes(r)&&p.c===c);let rows,cols;for(let t=0;t<20000;t++){rows=mix(clubs).slice(0,3);cols=mix(lands).slice(0,3);if(rows.every(r=>cols.every(c=>fit(r,c).length)))break;rows=null}
+  if(!rows){rows=['Real Madrid','FC Barcelona','FC Bayern München'];cols=['Spanien','Frankreich','Deutschland']}
+  const b=Array(9).fill(''),used=new Set(),L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let turn='X',sel=-1,over=false;
+  screen(`<p id="t" class="msg">Spieler 1 (X) ist dran</p><div class="g g4"><div></div>${cols.map(c=>`<b class="m">${c}</b>`).join('')}${rows.map((r,i)=>`<b class="m">${r}</b>`+cols.map((c,j)=>`<button data-i="${i*3+j}" style="min-height:70px"></button>`).join('')).join('')}</div><p><button id="pass">Passen</button></p>`);
+  const cells=[...app.querySelectorAll('[data-i]')],next=()=>{turn=turn==='X'?'O':'X';sel=-1;cells.forEach(c=>c.classList.remove('sel'));$('#t').textContent=`Spieler ${turn==='X'?1:2} (${turn}) ist dran`};
+  cells.forEach(c=>c.onclick=()=>{if(over||b[c.dataset.i])return;cells.forEach(x=>x.classList.remove('sel'));c.classList.add('sel');sel=+c.dataset.i});$('#pass').onclick=()=>!over&&next();
+  const box=ask(p=>{if(over||sel<0)return say('Wähle zuerst ein Feld.');if(!used.has(p)&&fit(rows[sel/3|0],cols[sel%3]).includes(p)){used.add(p);b[sel]=turn;cells[sel].innerHTML=`<big>${turn}</big><br><small>${p.n}</small>`;cells[sel].classList.add(turn==='X'?'ok':'mid');say('Passt.')}else say('Falsch.');
+    const w=L.some(l=>l.every(i=>b[i]===turn));if(w||b.every(Boolean)){over=true;box.remove();$('#pass').remove();say(w?`Spieler ${turn==='X'?1:2} gewinnt.`:'Unentschieden.');again()}else next()})}
+function toplist(){const got=new Set();let lives=5;screen(`<h2>Nenne 10 Ballon-d’Or-Gewinner seit 2001</h2><ol id="list">${'<li></li>'.repeat(10)}</ol><p class="m" id="t">5 Fehler erlaubt</p><input placeholder="Name" aria-label="Antwort"><p><button id="go">Raten</button></p>`);
+  const i=$('input'),go=()=>{const q=norm(i.value);if(!q)return;i.value='';const w=WINNERS.find(w=>!got.has(w)&&is(w,q));
+    if(w){got.add(w);$('#list').children[got.size-1].textContent=w;say('Treffer.');score(got.size)}else{lives--;say('Nicht dabei.');$('#t').textContent=lives+' Fehler übrig'}
+    if(got.size===10||!lives){i.disabled=$('#go').disabled=true;say(`${got.size} von 10. Alle: ${WINNERS.join(', ')}`);again()}};$('#go').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}}
+const GAMES=[
+['Wer ist das?','Unscharfes Foto und Hinweise, acht Versuche.',whoareya],
+['Fußball-Grid','Fülle 3 × 3 Felder mit Verein und Nationalität.',grid],
+['Bingo','Ordne jeden Spieler einem passenden Feld zu.',bingo],
+['Verbindungen','Sortiere 16 Spieler in vier Vereine.',connections],
+['Karriereweg','Wer war bei diesen Vereinen?',()=>reveal(career,ALL.filter(p=>p.path.length>2))],
+['Missing XI','Wer fehlt in der berühmten Startelf?',missing],
+['Tic-Tac-Toe','Zwei Spieler an einem Handy.',duel],
+['Gesichter-Quiz','Foto ansehen, Verein nennen.',attr('club',()=>'Wo spielt dieser Spieler?',true)],
+['Foto-Zoom','Vom Ausschnitt zum ganzen Bild.',()=>picture('zoom')],
+['Höher oder tiefer: Ablöse','Die teuersten Transfers im Sommer 2026.',()=>higher(FEES,x=>x[0],x=>x[1],'Mio. £')],
+['Höher oder tiefer: Alter','Ist der nächste Spieler älter?',()=>higher(P,p=>p.n,age,'Jahre')],
+['Wer bin ich?','Hinweis für Hinweis zum Spieler.',()=>reveal(p=>[`Position: ${p.pos}`,`Geboren ${p.y}`,`Land: ${p.c}`,`Verein: ${p.club}`,`Vorname beginnt mit ${p.n[0]}`])],
+['Namens-Wordle','Errate den Nachnamen in sechs Versuchen.',wordle],
+['60 Sekunden','Nenne alle Spieler eines Vereins aus dem Kader der App.',naming],
+['Top-10-Liste','Ballon-d’Or-Gewinner nennen.',toplist],
+['Verein-Quiz','Wo spielt er aktuell?',attr('club',p=>'Bei welchem Verein spielt '+p.n+'?')],
+['Länder-Quiz','Für welches Land spielt er?',attr('c',p=>'Für welches Land spielt '+p.n+'?')],
+['Der Außenseiter','Einer passt nicht dazu.',odd],
+['WM-2026-Quiz','Alles rund um das Turnier.',fixed(WM)],
+['Titel und Preise','Ballon d’Or und mehr.',fixed(TITEL)]];
+function start(g){run++;clearInterval(timer);cur=g;g[2]();window.scrollTo(0,0)}
+function menu(){run++;clearInterval(timer);const day=Math.floor(Date.now()/864e5),d=day%7;
+  const tile=(g,i)=>`<button data-g="${i}" class="t${i<7?' top':''}"><b>${g[0]}</b><span>${g[1]}</span><em>Rekord ${store.get(g[0])}</em></button>`;
+  app.innerHTML=`<header><p>${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</p><h1>Anstoß</h1><div class="faces">${['Harry Kane','Kylian Mbappé','Lamine Yamal','Erling Haaland','Jude Bellingham'].map(n=>`<span class="av" data-n="${n}"></span>`).join('')}</div></header>
+  <button data-g="${d}" class="daily"><small>Spiel des Tages</small><b>${GAMES[d][0]}</b><span>${GAMES[d][1]}</span></button>
+  <h3>Die Beliebtesten</h3><div class="g menu">${GAMES.slice(0,7).map(tile).join('')}</div><h3>Mehr Spiele</h3><div class="g menu">${GAMES.slice(7).map((g,i)=>tile(g,i+7)).join('')}</div>
+  <p class="m c"><span id="src">${status()}</span><br>${ALL.length} Spieler · Stand 24.12.2026</p>`;
+  app.querySelectorAll('.av').forEach(a=>photo(a,ALL.find(p=>p.n===a.dataset.n)));app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GAMES[b.dataset.g]))}
+menu();loadPhotos();
+</script></body></html>
