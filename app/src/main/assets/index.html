@@ -40,6 +40,21 @@ nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:re
 .mission{width:100%;text-align:left;margin:0 0 6px}.nextcard{display:flex;gap:12px;width:100%;padding:0;overflow:hidden;text-align:left;height:92px;border-color:var(--acc)}.nextcard>span{align-self:center}.nextcard small{display:block;color:var(--acc)}.nextcard b{font:800 20px var(--cond)}
 .stickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.sticker{background:var(--card);border:2px solid var(--line);border-radius:12px;overflow:hidden;text-align:center;padding-bottom:6px;font-size:11px}.sticker .fc{height:110px;width:100%}.sticker b{display:block}.sticker.legend{border-color:var(--acc)}
 .set{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px}.still *{transition:none!important;scroll-behavior:auto!important}
+
+/* Heller, schlichter Look */
+:root{--bg:#f5f3ef;--card:#fff;--line:#e2ded6;--fg:#1c1d20;--mute:#6f6d68;--acc:#b4461f;--ok:#2f6b47;--mid:#9a7414;--bad:#a93a32;color-scheme:light}
+.ok,.bad,.mid{color:#fff}.bar{background:#e8e4dc}.bar i{background:var(--fg)!important}
+.ph,.av,.fc{background:#eae6df}.hero{height:300px;background:#e6e1d8}.hero .fc{-webkit-mask-image:none;mask-image:none}.hero .star{position:absolute;inset:0;width:100%;height:100%;left:0;background:#e6e1d8}
+.hero .logo{position:absolute;left:14px;top:0;text-align:left}.hero .logo h1{font-size:34px;color:#fff;text-shadow:0 1px 8px #000a}.gear{background:#fffd;color:var(--fg)}
+.hero .who{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 12px;color:#fff;font-weight:700;background:linear-gradient(transparent,#000a)}
+.daily{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;text-align:left;background:var(--acc);border:0;color:#fff;padding:18px}.daily span{flex:1}.daily small{display:block;letter-spacing:.1em;font-size:11px}.daily b{font:800 28px var(--cond)}.daily i{font-style:normal;font-size:26px}
+.profile{margin-top:10px}.gold{background:var(--fg);color:#fff}.green{color:#fff}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left}.tile .art{width:100%;height:112px;background:#eae6df!important;color:var(--fg)}.tile b:not(.q){display:block;font:800 18px/1.1 var(--cond);padding:10px 10px 2px}.tile small{display:block;font-weight:400;color:var(--mute);padding:0 10px 10px;font-size:12px;line-height:1.3}
+.art.big{font-size:23px;white-space:nowrap}.sil .fc img{filter:grayscale(1) brightness(.45) blur(3px)}
+.art,.nextcard .art{background:#eae6df!important}.art.trophy svg{fill:var(--acc)}.art b.q{color:var(--acc);text-shadow:0 0 6px #fff}
+.cells>*{background:#fff}.mini{color:var(--fg)}.mini .fc{border-color:var(--fg)}
+.pitch{background:#e6e1d8;border-color:#c9c3b7}.pitch:before,.pitch:after{border-color:#c9c3b7}.pitch span{background:#fff;color:var(--fg)}.pitch .hole{background:var(--acc);color:#fff}.slot .fc{border-color:var(--fg)}.slot small{background:#fff}
+nav{background:#fff}.banner{display:none}.sticker.legend{border-color:var(--acc)}
 </style></head><body><main id="app"></main><script src="crests.js"></script><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
 Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
@@ -462,10 +477,10 @@ function naming(){const club=one(uniq('club').filter(c=>P.filter(p=>p.club===c).
   const finish=()=>{clearInterval(timer);box.remove();say(`${got.size} von ${all.length}. Gefehlt: ${all.filter(p=>!got.has(p)).map(p=>p.n).join(', ')||'niemand'}`);again()};
   const box=ask(p=>{if(p.club!==club)return say('Spielt nicht dort.');got.add(p);score(got.size);$('#got').textContent=[...got].map(p=>p.n).join(', ');say('Treffer.');if(got.size===all.length)finish()});
   timer=setInterval(()=>{$('#t').textContent=--left+' s';if(left<=0)finish()},1000)}
-function bingo(){const cats=mix([...uniq('c').map(v=>['c',v]),...uniq('club').map(v=>['club',v]),...uniq('pos').map(v=>['pos',v])].filter(([k,v])=>P.filter(p=>p[k]===v).length>=3)).slice(0,9),deck=mix(P);let i=0,n=0;
-  screen(`<h2 id="who"></h2><div class="g g3">${cats.map(c=>`<button style="min-height:64px">${c[1]}</button>`).join('')}</div><p><button id="skip">Überspringen</button></p>`);
+function bingo(){const cats=mix([...uniq('c').map(v=>['c',v]),...uniq('club').map(v=>['club',v]),...uniq('pos').map(v=>['pos',v])].filter(([k,v])=>P.filter(p=>p[k]===v).length>=3)).slice(0,9),deck=mix(ALL);let i=0,n=0;
+  screen(`<p class="m" style="text-align:center">Bei Vereinen zählen auch frühere Stationen und Leihen.</p><h2 id="who"></h2><div class="g g3">${cats.map(c=>`<button style="min-height:64px">${c[1]}</button>`).join('')}</div><p><button id="skip">Überspringen</button></p>`);
   const show=()=>{if(n===9||i>=30){app.querySelectorAll('.g button,#skip').forEach(x=>x.disabled=true);say(n===9?'Bingo!':`Ende: ${n} von 9.`);return again()}$('#who').innerHTML=`<div class="ph"></div>${deck[i].n} <small class="m">${30-i} übrig</small>`;photo($('#who .ph'),deck[i])};
-  app.querySelectorAll('.g button').forEach((b,j)=>b.onclick=()=>{const[k,v]=cats[j];if(deck[i][k]===v){b.classList.add('ok');b.disabled=true;score(++n);say('Passt.')}else{i+=1;say('Falsch, ein Spieler verfällt.')}i++;show()});$('#skip').onclick=()=>{i++;show()};show()}
+  app.querySelectorAll('.g button').forEach((b,j)=>b.onclick=()=>{const[k,v]=cats[j];if(k==='club'?deck[i].path.includes(v):deck[i][k]===v){b.classList.add('ok');b.disabled=true;score(++n);say('Passt.')}else{i+=1;say('Falsch, ein Spieler verfällt.')}i++;show()});$('#skip').onclick=()=>{i++;show()};show()}
 function penalty(){let goals=0,shot=0;screen(`<p>Fünf Elfmeter. Wähle die Ecke, der Torwart errät eine.</p><div class="g g3">${['Links oben','Mitte oben','Rechts oben','Links unten','Mitte unten','Rechts unten'].map(x=>`<button style="min-height:72px">${x}</button>`).join('')}</div><p class="l" id="t"></p>`);
   const bs=[...app.querySelectorAll('.g button')];bs.forEach((b,i)=>b.onclick=()=>{const keeper=rnd(3),ok=keeper!==i%3||(i<3&&Math.random()<.5);shot++;if(ok)goals++;say(ok?'Tor!':'Gehalten.');$('#t').insertAdjacentHTML('beforeend',`<span class="${ok?'ok':'bad'}">${ok?'Tor':'Nein'}</span>`);if(shot===5){bs.forEach(x=>x.disabled=true);score(goals);say(`${goals} von 5 verwandelt.`);again()}})}
 function odd(){let round=0,points=0,streak=0;const kinds=[
@@ -586,6 +601,9 @@ const GAMES=[
 ['Ballon d’Or & Rekorde','Auszeichnungen und Rekorde aus mehreren Jahrzehnten.',fixed(TITEL)],
 ['Fußball-Zeitreise','12 gemischte Fragen aus Gegenwart und Fußballgeschichte.',historyChallenge],
 ['Karriere-Archiv','Erkenne frühere Vereine von aktiven Spielern und Legenden.',careerArchiveChallenge]];
+// Leihen 2026/27: Spieler zählt beim Leihverein, der Stammverein bleibt in der Karriere
+[['Ronald Araújo','FC Liverpool','FC Barcelona'],['Marc-André ter Stegen','Ajax Amsterdam','FC Barcelona'],['Alejandro Garnacho','Aston Villa','FC Chelsea','Argentinien','Sturm',2004,['Manchester United']],['Jack Grealish','Everton','Manchester City','England','Mittelfeld',1995,['Aston Villa']]].forEach(([n,to,from,c,pos,y,old])=>{let x=ALL.find(q=>q.n===n);
+  if(!x){x={n,c,pos,y,club:to,path:[...old],w:n.replace(/ /g,'_')};ALL.push(x);P.push(x)}x.club=to;x.loan=from;[from,to].forEach(k=>{if(!x.path.includes(k))x.path.push(k)})});
 function start(g){run++;clearInterval(timer);cur=g;g[2]();window.scrollTo(0,0)}
 // ---- Oberfläche ----
 const sv=p=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
@@ -645,7 +663,7 @@ function menu(){run++;clearInterval(timer);const m=me(),lv=level(m.xp),day=Math.
   if($('#reset'))$('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.sure){try{Object.keys(localStorage).filter(k=>k.startsWith('anstoss-')).forEach(k=>localStorage.removeItem(k))}catch(e){}go('home')}else{b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen'}};
   hydrate()}
 // ---- Wappen, Missionen, Sammelalbum, Einstellungen ----
-const cfg=()=>({sound:true,vib:true,rounds:10,options:4,legends:false,accent:'#ffcc2f',big:false,anim:true,...J('cfg',{})});
+const cfg=()=>({sound:true,vib:true,rounds:10,options:4,legends:false,accent:'#b4461f',big:false,anim:true,...J('cfg',{})});
 const look=()=>{const c=cfg(),r=document.documentElement.style;r.setProperty('--acc',c.accent);r.fontSize='';document.body.style.zoom=c.big?1.12:1;document.body.classList.toggle('still',!c.anim)};
 // Wappen: eigene Datei aus crests/, sonst ein gezeichnetes Schild in Vereinsfarben
 const COL={'FC Bayern München':['#dc052d','#0066b2'],'FC Barcelona':['#a50044','#004d98'],'Real Madrid':['#f4f4f4','#d4af37'],'Borussia Dortmund':['#fde100','#111'],'FC Liverpool':['#c8102e','#8a0a20'],'Manchester City':['#6cabdd','#1c2c5b'],'Manchester United':['#da291c','#111'],'FC Chelsea':['#034694','#dba111'],'FC Arsenal':['#ef0107','#f4f4f4'],'Paris Saint-Germain':['#004170','#da291c'],'Inter Mailand':['#0068a8','#111'],'AC Mailand':['#fb090b','#111'],'Juventus Turin':['#111','#f4f4f4'],'SSC Neapel':['#12a0d7','#f4f4f4'],'Tottenham Hotspur':['#132257','#f4f4f4'],'Atlético Madrid':['#cb3524','#f4f4f4'],'Aston Villa':['#670e36','#95bfe5'],'Ajax Amsterdam':['#d2122e','#f4f4f4'],'Bayer 04 Leverkusen':['#e32221','#111'],'RB Leipzig':['#dd0741','#f4f4f4']};
@@ -676,7 +694,7 @@ again=()=>{const m=me(),name=cur[0],first=!m.games[name];m.rounds++;m.xp+=first?
   const box=document.createElement('div');box.innerHTML=`<p class="msg">${extra}</p><button class="nextcard">${art(next[0])}<span><small>Als Nächstes${d.list.includes(next[0])&&!d.done.includes(next[0])?' · Mission':''}</small><b>${next[0]}</b></span></button><button class="gold">Nochmal</button>`;app.append(box);hydrate(box);box.querySelector('.nextcard').onclick=()=>start(next);box.querySelector('.gold').onclick=()=>start(cur)};
 const missions=()=>{const d=daily();return`<h3>Heutige Missionen ${d.done.length}/3</h3>${d.list.map(n=>{const g=GAMES.findIndex(x=>x[0]===n);return`<button class="task mission${d.done.includes(n)?' done':''}" data-g="${g}"><i></i><span>${n}</span><small>+50 Münzen</small></button>`}).join('')}<button class="gold" id="album">Sammelalbum · ${cards().length}/${ALL.length} Karten</button>`};
 function settings(){const c=cfg(),sw=(k,l)=>`<button class="set" data-k="${k}"><span>${l}</span><b>${c[k]?'An':'Aus'}</b></button>`,sel=(k,l,o)=>`<label class="set"><span>${l}</span><select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(c[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`;
-  app.innerHTML=`${topbar('Einstellungen')}<h3>Feedback</h3>${sw('sound','Töne')}${sw('vib','Vibration')}<h3>Spieler-Raten</h3>${sel('rounds','Fragen pro Runde',[[5,'5'],[10,'10'],[20,'20']])}${sel('options','Antworten zur Auswahl',[[4,'4 (normal)'],[6,'6 (schwer)']])}${sw('legends','Legenden dabei')}<h3>Aussehen</h3>${sel('accent','Akzentfarbe',[['#ffcc2f','Gold'],['#5aa9ff','Blau'],['#ff7a45','Orange'],['#e8ecf5','Weiß']])}${sw('big','Große Darstellung')}${sw('anim','Animationen')}<h3>Daten</h3><button class="set" id="reset"><span>Fortschritt zurücksetzen</span><b>›</b></button>`;
+  app.innerHTML=`${topbar('Einstellungen')}<h3>Feedback</h3>${sw('sound','Töne')}${sw('vib','Vibration')}<h3>Spieler-Raten</h3>${sel('rounds','Fragen pro Runde',[[5,'5'],[10,'10'],[20,'20']])}${sel('options','Antworten zur Auswahl',[[4,'4 (normal)'],[6,'6 (schwer)']])}${sw('legends','Legenden dabei')}<h3>Aussehen</h3>${sel('accent','Akzentfarbe',[['#b4461f','Terrakotta'],['#1f4f99','Blau'],['#7a2e5c','Beere'],['#1c1d20','Schwarz']])}${sw('big','Große Darstellung')}${sw('anim','Animationen')}<h3>Daten</h3><button class="set" id="reset"><span>Fortschritt zurücksetzen</span><b>›</b></button>`;
   const save=(k,v)=>{S('cfg',{...cfg(),[k]:v});look();settings()};
   app.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>save(b.dataset.k,!cfg()[b.dataset.k]));app.querySelectorAll('select').forEach(s=>s.onchange=()=>save(s.dataset.k,isNaN(s.value)?s.value:+s.value));
   $('#home').onclick=()=>{tab='home';menu()};$('#reset').onclick=()=>{const b=$('#reset span');if(b.dataset.sure){try{Object.keys(localStorage).filter(k=>k.startsWith('anstoss-')).forEach(k=>localStorage.removeItem(k))}catch(e){}look();tab='home';menu()}else{b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen'}}}
@@ -690,5 +708,17 @@ async function loadCrests(){if(Object.keys(window.CRESTS||{}).length)return;wind
     const to={};[...(q.normalized||[]),...(q.redirects||[])].forEach(x=>to[x.from]=x.to);const pages=Object.values(q.pages);
     part.forEach(([name,t])=>{for(let k=0;k<3&&to[t];k++)t=to[t];const h=pages.find(x=>x.title===t);if(h&&h.thumbnail)CRESTS[slug(name)]=h.thumbnail.source})}catch(e){}}
   if(tab==='home'&&app.querySelector('nav'))menu()}
-menu();loadPhotos();loadCrests();
+// ---- Start und Spielmodi nach dem Figma-Entwurf ----
+const GROUPS={Raten:['Spieler-Raten','Wer ist das?','Wer bin ich?','Foto-Zoom','Gesichter-Quiz','Karriereweg','Karriere-Archiv','Namens-Wordle','Verein-Quiz','Länder-Quiz','Der Außenseiter'],Aufstellen:['Starting XI','Missing XI','Karriere-Challenge','Tic-Tac-Toe','Fußball-Grid','Bingo','Verbindungen']};
+const tile=g=>`<button class="tile" data-g="${GAMES.indexOf(g)}">${art(g[0])}<b>${g[0]}</b><small>${g[1]}</small></button>`;
+const oldMenu=menu;menu=()=>{oldMenu();
+  if(tab==='modi'){const rest=GAMES.filter(g=>!GROUPS.Raten.includes(g[0])&&!GROUPS.Aufstellen.includes(g[0]));
+    $('#list').innerHTML=[['Raten',GAMES.filter(g=>GROUPS.Raten.includes(g[0]))],['Wissen',rest],['Aufstellen',GAMES.filter(g=>GROUPS.Aufstellen.includes(g[0]))]].map(([t,l])=>`<section><h3>${t}</h3><div class="tiles">${l.map(tile).join('')}</div></section>`).join('');
+    const filter=()=>{const q=norm($('#q').value);app.querySelectorAll('.tile').forEach(c=>c.style.display=norm(c.querySelector('b:not(.q)').textContent).includes(q)?'':'none');app.querySelectorAll('#list section').forEach(x=>x.style.display=[...x.querySelectorAll('.tile')].some(c=>c.style.display!=='none')?'':'none')};
+    $('#q').oninput=()=>{query=$('#q').value;filter()};filter();app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>start(GAMES[+b.dataset.g]));hydrate($('#list'))}
+  if(tab==='home'){const day=Math.floor(Date.now()/864e5),stars=['Kylian Mbappé','Lamine Yamal','Lionel Messi','Cristiano Ronaldo','Erling Haaland','Jude Bellingham','Harry Kane'],star=stars[day%stars.length],g=GAMES[day%GAMES.length],hero=$('.hero');
+    hero.querySelectorAll('.fc').forEach(e=>e.remove());hero.insertAdjacentHTML('afterbegin',face(star,'star'));hero.insertAdjacentHTML('beforeend',`<div class="who">Star des Tages: ${star}</div>`);hydrate(hero);
+    hero.insertAdjacentHTML('afterend',`<button class="daily"><span><small>SPIEL DES TAGES</small><b>${g[0]}</b></span><i>▶</i></button>`);$('.daily').onclick=()=>start(g);
+    const h=[...app.querySelectorAll('h3')].find(x=>x.textContent==='Spiel des Tages');if(h){h.nextElementSibling.remove();h.remove()}}};
+if(cfg().accent==='#ffcc2f')S('cfg',{...cfg(),accent:'#b4461f'});look();menu();loadPhotos();loadCrests();
 </script></body></html>

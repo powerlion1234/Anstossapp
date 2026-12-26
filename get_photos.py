@@ -47,3 +47,28 @@ for f in glob.glob('app/src/main/assets/crests/*.*'):
     if e.lower() in ('.png','.jpg','.webp','.svg') and n not in crests: crests[n]='crests/'+os.path.basename(f)
 print(len(crests),'Wappen')
 open('app/src/main/assets/crests.js','w').write('window.CRESTS='+json.dumps(crests)+';')
+
+# Legenden: Foto aus der Prime (Wikimedia Commons). Eigene Bilder in assets/legends/ haben Vorrang.
+html=open('app/src/main/assets/index.html',encoding='utf-8').read()
+photos=json.loads(open('app/src/main/assets/photos.js',encoding='utf-8').read()[len('window.PHOTOS='):-1])
+prime=json.load(open('prime.json',encoding='utf-8'))
+os.makedirs('app/src/main/assets/legends',exist_ok=True)
+own={os.path.splitext(os.path.basename(f))[0]:'legends/'+os.path.basename(f) for f in glob.glob('app/src/main/assets/legends/*.*')}
+for name,(a,b) in prime.items():
+    if slug(name) in own: photos[name]=own[slug(name)]; continue
+    last=slug(name.split()[-1]); found=None
+    for year in sorted(range(a,b+1),key=lambda y:abs(y-(a+b)/2)):
+        q=urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':'intitle:"%s" intitle:%d filetype:bitmap'%(name,year),'gsrnamespace':6,'gsrlimit':5,'prop':'imageinfo','iiprop':'url|size','iiurlwidth':500})
+        try:
+            res=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q)).get('query',{}).get('pages',{}).values()
+            for r in sorted(res,key=lambda r:r.get('index',99)):
+                i=r['imageinfo'][0]
+                if last in slug(r['title']) and str(year) in r['title'] and i['height']>=i['width']*0.9: found=(i['thumburl'],r['title']); break
+        except Exception as e: print('Fehler:',name,e)
+        time.sleep(0.3)
+        if found: break
+    if not found: print('kein Prime-Foto, nehme Standard:',name); continue
+    try:
+        f='legends/auto-'+slug(name)+'.jpg'; open('app/src/main/assets/'+f,'wb').write(get(found[0])); photos[name]=f; print('Prime:',name,'->',found[1])
+    except Exception as e: print('Fehler:',name,e)
+open('app/src/main/assets/photos.js','w',encoding='utf-8').write('window.PHOTOS='+json.dumps(photos,ensure_ascii=False)+';')
