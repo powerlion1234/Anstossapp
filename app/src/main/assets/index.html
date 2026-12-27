@@ -785,10 +785,13 @@ function question(kind){const pool=pics().filter(p=>!p.legend&&!p.extra&&p.y);co
   if(kind==='Freistoß')return{text:`Für welches Land spielt ${p.n}?`,p,a:p.c,all:[...new Set(pool.map(x=>x.c))]};
   if(kind==='Ecke'){const q=one(pool.filter(x=>x.y!==p.y));return{text:'Wer ist älter?',a:p.y<q.y?p.n:q.n,all:[p.n,q.n],two:1}}
   return{text:`Auf welcher Position spielt ${p.n}?`,p,a:p.pos,all:['Tor','Abwehr','Mittelfeld','Sturm']}}
-function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=avg(best11(c.squad))-clubPower(o),xi=best11(c.squad).filter(n=>!n.startsWith('Nach'));
+function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=avg(best11(c.squad))-clubPower(o),xi=best11(c.squad);
+  // Angriffe werden nur von offensiven Positionen ausgeführt: nie von Torwart oder Abwehr.
+  const attackPlayer=kind=>{const strikers=xi.slice(8,11).filter(n=>!n.startsWith('Nach'));const mids=xi.slice(5,8).filter(n=>!n.startsWith('Nach'));const pool=kind==='Elfmeter'?strikers:kind==='Konter'?[...strikers,...mids]:[...mids,...strikers];return one(pool.length?pool:[kind==='Elfmeter'?'Nachwuchs-Stürmer':'Nachwuchs-Offensivspieler'])};
   const scenes=mix(['att','att','att','att','def','def','def','def']),score={us:0,them:0},log=[];let i=0;
   const head=m=>`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><div class="bar"><i style="width:${m/.9}%"></i></div><p class="m" style="text-align:center">${m}. Minute</p>`;
-  const next=()=>{if(i===scenes.length)return finish();const attack=scenes[i]==='att',kind=attack?one(['Elfmeter','Konter','Freistoß','Ecke']):one(['Abwehr','Konter','Freistoß']),q=question(kind),minute=8+i*11,who=one(xi.length?xi:['Dein Team']);
+  const next=()=>{if(i===scenes.length)return finish();const attack=scenes[i]==='att',kind=attack?one(['Elfmeter','Konter','Freistoß','Ecke']):one(['Abwehr','Konter','Freistoß']),q=question(kind),minute=8+i*11;
+    const who=attack?attackPlayer(kind):one(xi.slice(1,8).filter(n=>!n.startsWith('Nach')).length?xi.slice(1,8).filter(n=>!n.startsWith('Nach')):['Deine Abwehr']);
     const n=Math.min(L(2,4,5),q.all.length),opts=q.two?q.all:mix([q.a,...mix(q.all.filter(x=>x!==q.a)).slice(0,n-1)]);let left=L(11,8,6)+(diff>3?1:diff<-3?-1:0);
     page(attack?kind:'Du verteidigst',`${head(minute)}<p class="scene ${attack?'att':'def'}">${attack?`${who} ${kind==='Elfmeter'?'legt sich den Ball zum Elfmeter hin':kind==='Ecke'?'schlägt die Ecke':kind==='Konter'?'startet den Konter':'steht am Freistoß'}.`:`${o} greift an. Halte dagegen!`}</p>${q.p?'<div class="ph big"></div>':''}<h2>${q.text}</h2><p class="clock">${left}</p><div class="answers">${opts.map(x=>`<button>${x}</button>`).join('')}</div>`);
     if(q.p)photo($('.ph'),q.p);const id=run,bs=[...app.querySelectorAll('.answers button')];
