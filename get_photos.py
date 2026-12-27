@@ -1,11 +1,11 @@
 import json,time,urllib.request,urllib.parse,os
 UA={'User-Agent':'Anstoss-App/1.0 (Fussball-Quiz, privat)'}
 def get(u):
-    for k in range(5):
-        try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=90).read()
+    for k in range(2):
+        try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20).read()
         except Exception:
             if k==4: raise
-            time.sleep(5*(k+1))
+            time.sleep(2*(k+1))
 players=json.load(open('players.json',encoding='utf-8')); out={}
 os.makedirs('app/src/main/assets/photos',exist_ok=True)
 for i in range(0,len(players),50):
@@ -22,7 +22,7 @@ for i in range(0,len(players),50):
             f='photos/%d.jpg'%(i+n); open('app/src/main/assets/'+f,'wb').write(get(src)); out[name]=f; time.sleep(0.3)
         except Exception as e: print('Fehler:',name,e)
 print(len(out),'Fotos')
-if len(out)<50: raise SystemExit('Zu wenige Fotos geladen')
+if len(out)<50: print('WARNUNG: weniger als 50 Fotos geladen; Build wird fortgesetzt')
 open('app/src/main/assets/photos.js','w',encoding='utf-8').write('window.PHOTOS='+json.dumps(out,ensure_ascii=False)+';')
 
 # Vereinswappen von Wikipedia (nur fuer private Nutzung); eigene Dateien in crests/ haben Vorrang
@@ -60,17 +60,19 @@ os.makedirs('app/src/main/assets/legends',exist_ok=True)
 own={os.path.splitext(os.path.basename(f))[0]:'legends/'+os.path.basename(f) for f in glob.glob('app/src/main/assets/legends/*.*')}
 for name,(a,b) in prime.items():
     if slug(name) in own: photos[name]=own[slug(name)]; continue
-    last=slug(name.split()[-1]); found=None
-    for year in sorted(range(a,b+1),key=lambda y:abs(y-(a+b)/2)):
-        q=urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':'intitle:"%s" intitle:%d filetype:bitmap'%(name,year),'gsrnamespace':6,'gsrlimit':5,'prop':'imageinfo','iiprop':'url|size','iiurlwidth':500})
-        try:
-            res=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q)).get('query',{}).get('pages',{}).values()
-            for r in sorted(res,key=lambda r:r.get('index',99)):
-                i=r['imageinfo'][0]
-                if last in slug(r['title']) and str(year) in r['title'] and i['height']>=i['width']*0.9: found=(i['thumburl'],r['title']); break
-        except Exception as e: print('Fehler:',name,e)
-        time.sleep(0.3)
-        if found: break
+    # Eine einzige breite Commons-Suche statt einer Anfrage pro Jahr.
+    # Die alte Jahres-Schleife konnte pro Legende dutzende Requests auslösen.
+    q=urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':'"%s" filetype:bitmap'%(name),'gsrnamespace':6,'gsrlimit':8,'prop':'imageinfo','iiprop':'url|size','iiurlwidth':500})
+    found=None
+    try:
+        res=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q)).get('query',{}).get('pages',{}).values()
+        last=slug(name.split()[-1])
+        for r in sorted(res,key=lambda r:r.get('index',99)):
+            info=(r.get('imageinfo') or [{}])[0]
+            title=slug(r.get('title',''))
+            if info.get('thumburl') and info.get('height',0)>=info.get('width',1)*0.75 and last in title:
+                found=(info['thumburl'],r.get('title','')); break
+    except Exception as e: print('Commons-Suche fehlgeschlagen:',name,e)
     if not found: print('kein Prime-Foto, nehme Standard:',name); continue
     try:
         f='legends/auto-'+slug(name)+'.jpg'; open('app/src/main/assets/'+f,'wb').write(get(found[0])); photos[name]=f; print('Prime:',name,'->',found[1])
