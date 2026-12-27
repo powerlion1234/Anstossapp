@@ -1,0 +1,66 @@
+# Aktueller Verein jedes Spielers aus der Infobox seines Wikipedia-Artikels
+import json,re,time,urllib.parse
+from squad import get
+API='https://en.wikipedia.org/w/api.php?'
+def query(**p): return get(API+urllib.parse.urlencode(dict(p,action='query',format='json',formatversion=2,redirects=1)))['query']
+def resolve(d,t):
+    to={x['from']:x['to'] for x in d.get('normalized',[])+d.get('redirects',[])}
+    for _ in range(3): t=to.get(t,t)
+    return t
+def current_club(text):
+    m=re.search(r'\|\s*currentclub\s*=[ \t]*(?:\{\{[^{}\n]*\}\}[ \t]*)?\[\[([^\]|#]+)',text)
+    return m.group(1).strip() if m else None
+def infoboxes(titles):
+    out={}
+    for i in range(0,len(titles),40):
+        part=titles[i:i+40]
+        try: d=query(prop='revisions',rvprop='content',rvslots='main',rvsection=0,titles='|'.join(t.replace('_',' ') for t in part))
+        except Exception as e: print('Block fehlt:',e); continue
+        pages={p['title']:p for p in d['pages']}
+        for t in part:
+            final=resolve(d,t.replace('_',' ')); p=pages.get(final,{})
+            text=p['revisions'][0]['slots']['main']['content'] if 'revisions' in p else ''
+            out[t]=(final,text)
+        time.sleep(0.5)
+    return out
+def main():
+    players=json.load(open('players.json',encoding='utf-8'))
+    boxes=infoboxes([t for _,t in players])
+    # falsche oder mehrdeutige Titel: ueber die Suche finden
+    bad=[(n,t) for n,t in players if 'Infobox football' not in boxes.get(t,('',''))[1]]
+    print(len(bad),'Titel werden gesucht')
+    found={}
+    for n,t in bad[:200]:
+        try:
+            hits=query(list='search',srsearch=re.sub(r'\s*\(.*\)$','',n)+' footballer',srlimit=3)['search']
+            for h in hits:
+                if re.sub(r'\s*\(.*\)$','',h['title']).split()[-1].lower()==n.split()[-1].lower():
+                    found[t]=h['title']; break
+        except Exception as e: print('Suche:',n,e)
+        time.sleep(0.3)
+    for old,(final,text) in infoboxes(list(found.values())).items():
+        for t,new in found.items():
+            if new==old: boxes[t]=(final,text)
+    clubs={}
+    for n,t in players:
+        c=current_club(boxes.get(t,('',''))[1])
+        if c: clubs[n]=c
+    # Vereinsnamen vereinheitlichen (Weiterleitungen)
+    names=sorted(set(clubs.values())); canon={}
+    for i in range(0,len(names),50):
+        d=query(titles='|'.join(names[i:i+50]))
+        for c in names[i:i+50]: canon[c]=resolve(d,c)
+    app={v:k for k,v in json.load(open('clubs.json',encoding='utf-8')).items()}
+    def nice(c): return app.get(c) or re.sub(r'\s+(F\.C\.|FC|CF|SC)$','',re.sub(r'\s*\(.*\)$','',c))
+    now={n:nice(canon.get(c,c)) for n,c in clubs.items()}
+    print('Aktueller Verein bekannt fuer',len(now),'von',len(players))
+    open('app/src/main/assets/now.js','w',encoding='utf-8').write('window.NOW='+json.dumps(now,ensure_ascii=False)+';')
+    # richtige Artikeltitel fuer die Fotosuche und gegen doppelte Eintraege
+    final={t:boxes[t][0].replace(' ','_') for _,t in players if boxes.get(t,('',''))[0]}
+    json.dump([[n,final.get(t,t)] for n,t in players],open('players_resolved.json','w',encoding='utf-8'),ensure_ascii=False)
+    sq='app/src/main/assets/squad.js'
+    squad=json.loads(open(sq,encoding='utf-8').read().strip().rstrip(';')[len('window.SQUAD='):])
+    back={v:k for k,v in final.items() if v!=k}
+    for p in squad: p['w']=back.get(p['w'],p['w'])
+    open(sq,'w',encoding='utf-8').write('window.SQUAD='+json.dumps(squad,ensure_ascii=False)+';')
+if __name__=='__main__': main()

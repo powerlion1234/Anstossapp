@@ -6,7 +6,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 squad.py
+      - run: python3 clubfix.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            app/src/main/assets/photos
+            cache
+          key: fotos-${{ github.run_id }}
+          restore-keys: fotos-
       - run: python3 get_photos.py
+      - run: python3 extra.py
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: |
+            app/src/main/assets/photos
+            cache
+          key: fotos-${{ github.run_id }}
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4

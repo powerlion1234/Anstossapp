@@ -64,7 +64,7 @@ nav{background:#fff}.banner{display:none}.sticker.legend{border-color:var(--acc)
 .quest{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:18px 0 10px}.qhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.qhead b{font:800 22px var(--cond)}.qhead span{font-size:12px;color:var(--mute)}.quest .bar{height:5px}
 .qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.qtile{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:center}.qtile .art{width:100%;height:70px}.qtile .art .cells{transform:scale(.62)}.qtile .art .logos{transform:scale(.7);gap:4px}.qtile .art.big{font-size:14px}.qtile .art svg{width:36px;height:36px}.qtile span{font-size:11px;line-height:1.2;padding:6px 4px 2px;flex:1}.qtile em{font:700 11px var(--cond);font-style:normal;color:var(--acc);padding-bottom:6px}.qtile.done{opacity:.55}.qtile.done em{color:var(--ok)}
 .slot i,.offer i{display:block;font:800 11px var(--cond);font-style:normal}.up{color:var(--ok)}.down{color:var(--bad)}.pitch .slot{color:var(--fg)}.pitch .slot.sel{outline:3px solid var(--acc);border-radius:10px}.rank .fc{width:36px;height:36px;border-radius:50%;flex:none}.rank .logo{width:26px;height:30px;font-size:7px;flex:none}
-</style></head><body><main id="app"></main><script src="crests.js"></script><script src="squad.js"></script><script src="birth.js"></script><script src="careers.js"></script><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
+</style></head><body><main id="app"></main><script src="crests.js"></script><script src="squad.js"></script><script src="now.js"></script><script src="birth.js"></script><script src="careers.js"></script><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
 Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
 Lamine Yamal|Spanien|Barcelona|Sturm|2007|
@@ -622,6 +622,8 @@ const POOL=(()=>{try{return JSON.parse(localStorage.getItem('anstoss-cfg')).pool
  Object.entries(window.BIRTH||{}).forEach(([n,y])=>{const x=ALL.find(q=>q.n===n);if(x&&!x.y)x.y=y});
  // ohne Geburtsjahr nicht in Altersspielen
  for(let i=P.length-1;i>=0;i--)if(P[i].extra||!P[i].y)P.splice(i,1)})();
+// Aktuelle Vereine aus Wikipedia haben Vorrang vor den eingebauten Angaben
+Object.entries(window.NOW||{}).forEach(([n,club])=>{const x=ALL.find(q=>q.n===n);if(x&&!x.legend){x.club=club;if(!x.path.includes(club))x.path.push(club)}});
 Object.entries(window.CAREERS||{}).forEach(([n,l])=>{const x=ALL.find(q=>q.n===n);if(x)l.forEach(c=>{if(!x.path.includes(c))x.path.push(c)})});
 function start(g){run++;clearInterval(timer);cur=g;g[2]();window.scrollTo(0,0)}
 // ---- Oberfläche ----
@@ -761,7 +763,7 @@ const NEED=['Tor','Abwehr','Abwehr','Abwehr','Abwehr','Mittelfeld','Mittelfeld',
 const best11=names=>{const used=new Set();return NEED.map((pos,i)=>{const n=names.find(x=>!used.has(x)&&ALL.find(p=>p.n===x)?.pos===pos);if(n)used.add(n);return n||'Nachwuchs '+(i+1)})};
 const avg=l=>Math.round(l.reduce((s,n)=>s+rating(n),0)/l.length);
 const clubPower=c=>avg(best11(squadOf(c)));
-const car=()=>{const c=J('career',null);if(c){c.dev=c.dev||{};c.start=c.start||{};c.goals=c.goals||{};if(!c.xi)c.xi=best11(c.squad)}CUR=c;CURREAD=true;return c},saveCar=c=>{CUR=c;CURREAD=true;S('career',c)};
+const car=()=>{const c=J('career',null);if(c){if(window.SQUAD?.length&&!c.synced){const own=squadOf(c.club);c.squad=[...new Set([...own,...c.squad.filter(n=>c.start[n]!==undefined)])];c.synced=1;S('career',c)}c.dev=c.dev||{};c.start=c.start||{};c.goals=c.goals||{};if(!c.xi)c.xi=best11(c.squad)}CUR=c;CURREAD=true;return c},saveCar=c=>{CUR=c;CURREAD=true;S('career',c)};
 // Elf der Karriere: eigene Wahl, Lücken werden automatisch gefüllt
 const lineup=c=>{const auto=best11(c.squad),used=new Set();return NEED.map((pos,i)=>{let n=c.xi&&c.xi[i];if(!n||!c.squad.includes(n)||used.has(n))n=auto.find(x=>!used.has(x)&&info(x)?.pos===pos)||'Nachwuchs '+(i+1);used.add(n);return n})};
 // Entwicklung: Leistung zählt, das Alter verstärkt oder bremst
