@@ -55,7 +55,15 @@ nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:re
 .cells>*{background:#fff}.mini{color:var(--fg)}.mini .fc{border-color:var(--fg)}
 .pitch{background:#e6e1d8;border-color:#c9c3b7}.pitch:before,.pitch:after{border-color:#c9c3b7}.pitch span{background:#fff;color:var(--fg)}.pitch .hole{background:var(--acc);color:#fff}.slot .fc{border-color:var(--fg)}.slot small{background:#fff}
 nav{background:#fff}.banner{display:none}.sticker.legend{border-color:var(--acc)}
-</style></head><body><main id="app"></main><script src="crests.js"></script><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
+.logo{display:inline-grid;place-items:center;width:40px;height:46px;flex:none;font:800 11px var(--cond);color:#fff;text-shadow:0 1px 2px #000;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%);vertical-align:middle}.logo.img{clip-path:none;background:center/contain no-repeat}.cells .logo{width:30px;height:28px;font-size:8px}.logos{display:flex;gap:8px;justify-content:center}
+.start h1{font:italic 800 40px var(--cond);margin-bottom:8px}.hub{display:flex;gap:12px;align-items:center;margin-bottom:10px}.hub b{display:block;font:800 22px var(--cond)}.hub small{color:var(--mute)}
+.next{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center;margin-bottom:10px;display:grid;gap:8px}.next>b{font:800 22px var(--cond)}.next small{color:var(--mute)}.next div{display:flex;justify-content:center;align-items:center;gap:22px}.next div .logo{width:72px;height:80px;font-size:18px}.next .logos .logo{width:52px;height:58px;font-size:13px}
+.clubs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.clubs button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;font-size:11px}.clubs em{font-style:normal}
+.scoreboard{display:flex;justify-content:center;align-items:center;gap:24px;background:var(--fg);color:var(--bg);border-radius:16px;padding:10px;margin-bottom:6px}.scoreboard b{font:800 40px var(--cond)}.scene{text-align:center;font-weight:700;padding:8px;border-left:4px solid var(--ok);background:var(--card)}.scene.def{border-color:var(--bad)}.clock{text-align:center;font:800 24px var(--cond);color:var(--acc)}
+.offer{display:flex;gap:10px;align-items:center;width:100%;margin-bottom:6px;text-align:left;padding:8px}.offer .fc{width:52px;height:52px;border-radius:50%;flex:none}.offer span:nth-child(2){flex:1}.offer small{display:block;color:var(--mute)}.offer em{font-style:normal;color:var(--acc)}.rank.mine{border:2px solid var(--acc)}span.slot{text-align:center}
+.quest{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:18px 0 10px}.qhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.qhead b{font:800 22px var(--cond)}.qhead span{font-size:12px;color:var(--mute)}.quest .bar{height:5px}
+.qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.qtile{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:center}.qtile .art{width:100%;height:70px}.qtile .art .cells{transform:scale(.62)}.qtile .art .logos{transform:scale(.7);gap:4px}.qtile .art.big{font-size:14px}.qtile .art svg{width:36px;height:36px}.qtile span{font-size:11px;line-height:1.2;padding:6px 4px 2px;flex:1}.qtile em{font:700 11px var(--cond);font-style:normal;color:var(--acc);padding-bottom:6px}.qtile.done{opacity:.55}.qtile.done em{color:var(--ok)}
+</style></head><body><main id="app"></main><script src="crests.js"></script><script src="squad.js"></script><script src="birth.js"></script><script src="careers.js"></script><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
 Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
 Lamine Yamal|Spanien|Barcelona|Sturm|2007|
@@ -415,7 +423,7 @@ const status=()=>Object.keys(IMG).length?Object.keys(IMG).length+' Fotos von Wik
 function fill(el){const p=ALL.find(x=>x.n===el.dataset.player),u=IMG[p.n];if(!u||el.querySelector('img'))return;const i=new Image();i.src=u;i.alt=el.dataset.hide?'Gesuchter Spieler':p.n;i.style.cssText=el.dataset.style||'';i.onload=()=>{el.querySelector('b')?.remove();el.prepend(i);i.style.cssText=el.dataset.style||''}}
 function photo(el,p,style='',hide=false){el.dataset.player=p.n;el.dataset.style=style;if(hide)el.dataset.hide=1;el.innerHTML=`<b>${hide?'?':p.n.split(' ').map(x=>x[0]).join('')}</b>`;
   const c=el.nextElementSibling;if(c&&c.className==='cr')c.innerHTML=hide?'Foto: Wikipedia':`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank">Foto und Lizenz: Wikipedia</a>`;fill(el)}
-const pics=()=>{const a=ALL.filter(p=>IMG[p.n]);return a.length>20?a:ALL};
+const pics=()=>{const a=ALL.filter(p=>IMG[p.n]&&!p.extra&&p.y);return a.length>20?a:ALL.filter(p=>!p.extra)};
 const say=t=>{const m=$('.msg');if(m)m.textContent=t};
 function screen(html){app.innerHTML=`<button id="back">Zurück</button> <span class="m">Rekord: ${store.get(cur[0])}</span><h2>${cur[0]}</h2><p class="m">${cur[1]}</p>${html}<p class="msg" role="status"></p>`;$('#back').onclick=menu}
 function score(v){if(v>store.get(cur[0])){store.set(cur[0],v)}}
@@ -432,9 +440,10 @@ function quiz(make,rounds=10){let k=0,pts=0;const next=()=>{if(k===rounds){scree
   const q=make(k);screen(`<p class="m">Frage ${k+1} von ${rounds}, ${pts} Punkte</p>${q.p?'<div class="ph"></div><p class="cr"></p>':''}<h2>${q.q}</h2><div class="g">${q.o.map(o=>`<button>${o}</button>`).join('')}</div>`);
   if(q.p)photo($('.ph'),q.p);const bs=[...app.querySelectorAll('.g button')];
   bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>{x.disabled=true;if(x.textContent===String(q.a))x.classList.add('ok')});if(b.textContent===String(q.a))pts++;else b.classList.add('bad');k++;const id=run;setTimeout(()=>id===run&&next(),900)})};next()}
-const options=(a,all)=>mix([a,...mix(all.filter(x=>x!==a)).slice(0,3)]);
+function L(e,n,h){return({easy:e,normal:n,hard:h})[cfg().level]??n}
+const options=(a,all)=>mix([a,...mix(all.filter(x=>x!==a)).slice(0,L(1,3,5))]);
 const attr=(key,question,withPhoto)=>()=>{const list=mix(withPhoto?pics().filter(p=>!p.legend):P);quiz(k=>{const p=list[k];return{p:withPhoto?p:0,q:question(p),a:p[key],o:options(p[key],uniq(key))}})};
-const fixed=data=>()=>{const list=mix(data);quiz(k=>{const[q,a,...w]=list[k];return{q,a,o:mix([a,...w])}},data.length)};
+const fixed=data=>()=>{const list=mix(data);quiz(k=>{const[q,a,...w]=list[k];return{q,a,o:mix([a,...w.slice(0,L(2,3,3))])}},data.length)};
 // Höher oder tiefer
 function higher(items,label,val,unit){let a=one(items),n=0;const next=()=>{let b;do b=one(items);while(b===a||val(b)===val(a));
   screen(`<p>${label(a)}: <b>${val(a)} ${unit}</b></p><h2>${label(b)}</h2><div class="g"><button>Höher</button><button>Tiefer</button></div><p class="m">Serie: ${n}</p>`);
@@ -446,7 +455,7 @@ function wordle(){const p=one(P.filter(p=>last(p).length>=4&&last(p).length<=9))
 function profile(){const p=one(P);let n=0;screen(`<div class="row"><div>Land</div><div>Verein</div><div>Position</div><div>Alter</div><div>Name</div></div><div id="rows"></div>`);
   const box=ask(g=>{const age=x=>2026-x.y,cell=(v,ok,extra='')=>`<div class="${ok?'ok':''}">${v}${extra}</div>`;
     $('#rows').insertAdjacentHTML('afterbegin',`<div class="row">${cell(g.c,g.c===p.c)}${cell(g.club,g.club===p.club)}${cell(g.pos,g.pos===p.pos)}${cell(age(g),g.y===p.y,g.y===p.y?'':age(p)>age(g)?' ▲':' ▼')}${cell(g.n,g===p)}</div>`);if(g===p||++n===8)end(box,g===p,p,8-n)})}
-function reveal(hints,pool=ALL){const p=one(pool),h=hints(p);let k=1;screen(`<div id="h"></div><p><button id="more">Nächster Hinweis</button></p>`);
+function reveal(hints,pool=ALL){const p=one(pool.filter(x=>!x.extra&&x.y)),h=hints(p);let k=1;screen(`<div id="h"></div><p><button id="more">Nächster Hinweis</button></p>`);
   const show=()=>{$('#h').innerHTML=h.slice(0,k).map(x=>`<p>${x}</p>`).join('');$('#more').disabled=k>=h.length};show();$('#more').onclick=()=>{k++;show()};
   let fails=0;const box=ask(g=>{if(g===p){$('#more').remove();end(box,true,p,h.length-k+1)}else if(++fails===4){$('#more').remove();end(box,false,p)}else{say(`Falsch, noch ${4-fails} Versuche.`);if(k<h.length){k++;show()}}})}
 function picture(mode){const p=one(pics());let step=0;const style=()=>mode==='blur'?`filter:blur(${[22,15,10,6,3][step]}px)`:`transform:scale(${[5,4,3,2.2,1.5][step]});transform-origin:50% 30%`;
@@ -455,7 +464,7 @@ function picture(mode){const p=one(pics());let step=0;const style=()=>mode==='bl
 function grid(){let rows,cols,sol;const clubs=[...new Set(ALL.flatMap(p=>p.path))].filter(c=>ALL.filter(p=>p.path.includes(c)).length>=8),fit=(r,c)=>ALL.filter(p=>p.path.includes(r)&&p.c===c);
   for(let t=0;t<30000;t++){rows=mix(clubs).slice(0,3);cols=mix([...new Set(ALL.map(p=>p.c))].filter(c=>ALL.filter(p=>p.c===c).length>=8)).slice(0,3);const used=new Set();sol=rows.flatMap(r=>cols.map(c=>{const x=fit(r,c).find(p=>!used.has(p));if(x)used.add(x);return x}));if(sol.every(Boolean))break;sol=null}
   if(!sol){rows=['Real Madrid','FC Barcelona','Manchester City'];cols=['Spanien','Frankreich','England']}
-  let sel=-1,tries=12,n=0;const done=new Set(),used=new Set();screen(`<div class="g g4"><div></div>${cols.map(c=>`<b class="m">${c}</b>`).join('')}${rows.map((r,i)=>`<b class="m">${r}</b>`+cols.map((c,j)=>`<button data-i="${i*3+j}" style="min-height:64px">?</button>`).join('')).join('')}</div><p class="m" id="t">12 Versuche. Frühere Vereine zählen.</p>`);
+  let sel=-1,tries=L(16,12,9),n=0;const done=new Set(),used=new Set();screen(`<div class="g g4"><div></div>${cols.map(c=>`<b class="m">${c}</b>`).join('')}${rows.map((r,i)=>`<b class="m">${r}</b>`+cols.map((c,j)=>`<button data-i="${i*3+j}" style="min-height:64px">?</button>`).join('')).join('')}</div><p class="m" id="t">${tries} Versuche. Frühere Vereine zählen.</p>`);
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-i]').forEach(x=>x.classList.remove('sel'));sel=+b.dataset.i;b.classList.add('sel')});
   const box=ask(p=>{if(sel<0||done.has(sel))return say('Wähle zuerst ein freies Feld.');tries--;const ok=!used.has(p)&&fit(rows[sel/3|0],cols[sel%3]).includes(p),b=$(`[data-i="${sel}"]`);
     if(ok){done.add(sel);used.add(p);b.innerHTML=`<span class="av"></span>${p.n}`;photo(b.firstChild,p);b.classList.add('ok');score(++n);say('Passt.')}else say('Passt nicht oder schon benutzt.');$('#t').textContent=tries+' Versuche übrig';if(n===9||!tries){box.remove();say(`${n} von 9 Feldern.`);again()}})}
@@ -473,13 +482,13 @@ function memory(){const list=mix(P).slice(0,8),cards=mix(list.flatMap(p=>[{p,t:p
     if(x.p.club===y.p.club&&x.p.c===y.p.c&&(x.t===x.p.n)!==(y.t===y.p.n)){a.classList.add('ok');z.classList.add('ok');open=[];if(++n===8){score(Math.max(1,30-moves));say(`Geschafft in ${moves} Zügen.`);again()}}else{const id=run;setTimeout(()=>{if(id!==run)return;a.textContent=z.textContent='?';open=[]},1100)}})}
 function sorting(){let n=0;const next=()=>{const years=new Set(),l=mix(P).filter(p=>!years.has(p.y)&&years.add(p.y)).slice(0,5),want=[...l].sort((a,b)=>a.y-b.y);let k=0;screen(`<div class="g" style="grid-template-columns:1fr">${l.map(p=>`<button>${p.n}</button>`).join('')}</div><p class="m">Serie: ${n}</p>`);
   app.querySelectorAll('.g button').forEach((b,i)=>b.onclick=()=>{if(l[i]===want[k]){b.disabled=true;b.classList.add('ok');b.textContent+=' ('+l[i].y+')';if(++k===5){score(++n);const id=run;setTimeout(()=>id===run&&next(),900)}}else{b.classList.add('bad');app.querySelectorAll('.g button').forEach(x=>x.disabled=true);say(want.map(p=>p.n+' '+p.y).join(', '));again()}})};next()}
-function naming(){const club=one(uniq('club').filter(c=>P.filter(p=>p.club===c).length>=4)),all=P.filter(p=>p.club===club),got=new Set();let left=60;screen(`<h2>${club}</h2><p id="t">60 s</p><p id="got"></p>`);
+function naming(){const club=one(uniq('club').filter(c=>P.filter(p=>p.club===c).length>=4)),all=P.filter(p=>p.club===club),got=new Set();let left=L(90,60,45);screen(`<h2>${club}</h2><p id="t">${left} s</p><p id="got"></p>`);
   const finish=()=>{clearInterval(timer);box.remove();say(`${got.size} von ${all.length}. Gefehlt: ${all.filter(p=>!got.has(p)).map(p=>p.n).join(', ')||'niemand'}`);again()};
   const box=ask(p=>{if(p.club!==club)return say('Spielt nicht dort.');got.add(p);score(got.size);$('#got').textContent=[...got].map(p=>p.n).join(', ');say('Treffer.');if(got.size===all.length)finish()});
   timer=setInterval(()=>{$('#t').textContent=--left+' s';if(left<=0)finish()},1000)}
-function bingo(){const cats=mix([...uniq('c').map(v=>['c',v]),...uniq('club').map(v=>['club',v]),...uniq('pos').map(v=>['pos',v])].filter(([k,v])=>P.filter(p=>p[k]===v).length>=3)).slice(0,9),deck=mix(ALL);let i=0,n=0;
+function bingo(){const cats=mix([...uniq('c').map(v=>['c',v]),...uniq('club').map(v=>['club',v]),...uniq('pos').map(v=>['pos',v])].filter(([k,v])=>P.filter(p=>p[k]===v).length>=3)).slice(0,9),deck=mix(ALL.filter(x=>!x.extra));let i=0,n=0;
   screen(`<p class="m" style="text-align:center">Bei Vereinen zählen auch frühere Stationen und Leihen.</p><h2 id="who"></h2><div class="g g3">${cats.map(c=>`<button style="min-height:64px">${c[1]}</button>`).join('')}</div><p><button id="skip">Überspringen</button></p>`);
-  const show=()=>{if(n===9||i>=30){app.querySelectorAll('.g button,#skip').forEach(x=>x.disabled=true);say(n===9?'Bingo!':`Ende: ${n} von 9.`);return again()}$('#who').innerHTML=`<div class="ph"></div>${deck[i].n} <small class="m">${30-i} übrig</small>`;photo($('#who .ph'),deck[i])};
+  const show=()=>{if(n===9||i>=L(45,30,20)){app.querySelectorAll('.g button,#skip').forEach(x=>x.disabled=true);say(n===9?'Bingo!':`Ende: ${n} von 9.`);return again()}$('#who').innerHTML=`<div class="ph"></div>${deck[i].n} <small class="m">${L(45,30,20)-i} übrig</small>`;photo($('#who .ph'),deck[i])};
   app.querySelectorAll('.g button').forEach((b,j)=>b.onclick=()=>{const[k,v]=cats[j];if(k==='club'?deck[i].path.includes(v):deck[i][k]===v){b.classList.add('ok');b.disabled=true;score(++n);say('Passt.')}else{i+=1;say('Falsch, ein Spieler verfällt.')}i++;show()});$('#skip').onclick=()=>{i++;show()};show()}
 function penalty(){let goals=0,shot=0;screen(`<p>Fünf Elfmeter. Wähle die Ecke, der Torwart errät eine.</p><div class="g g3">${['Links oben','Mitte oben','Rechts oben','Links unten','Mitte unten','Rechts unten'].map(x=>`<button style="min-height:72px">${x}</button>`).join('')}</div><p class="l" id="t"></p>`);
   const bs=[...app.querySelectorAll('.g button')];bs.forEach((b,i)=>b.onclick=()=>{const keeper=rnd(3),ok=keeper!==i%3||(i<3&&Math.random()<.5);shot++;if(ok)goals++;say(ok?'Tor!':'Gehalten.');$('#t').insertAdjacentHTML('beforeend',`<span class="${ok?'ok':'bad'}">${ok?'Tor':'Nein'}</span>`);if(shot===5){bs.forEach(x=>x.disabled=true);score(goals);say(`${goals} von 5 verwandelt.`);again()}})}
@@ -505,7 +514,7 @@ function whoareya(){const pool=pics().filter(p=>!p.legend),p=one(pool);let n=0;
   const set=s=>{el.dataset.style=s;const i=el.querySelector('img');if(i)i.style.cssText=s};
   const box=ask(g=>{const age=x=>2026-x.y,cell=(v,ok)=>`<div class="${ok?'ok':''}">${v}</div>`;n++;
     $('#rows').insertAdjacentHTML('afterbegin',`<div class="row">${cell(g.c,g.c===p.c)}${cell(g.club,g.club===p.club)}${cell(g.pos,g.pos===p.pos)}${cell(age(g)+(g.y===p.y?'':age(p)>age(g)?' ▲':' ▼'),g.y===p.y)}${cell(g.n,g===p)}</div>`);
-    if(g===p||n===8){set('');end(box,g===p,p,9-n)}else{set(blur(n));say(`Noch ${8-n} Versuche.`)}})}
+    if(g===p||n===L(10,8,5)){set('');end(box,g===p,p,Math.max(1,9-n))}else{set(blur(L(n+2,n,Math.floor(n/2))));say(`Noch ${L(10,8,5)-n} Versuche.`)}})}
 
 function attributeChallenge(key){let round=0,points=0,streak=0;const label=key==='club'?'Verein':'Nationalmannschaft',question=key==='club'?'Für welchen Verein spielt dieser Spieler?':'Welches Land vertritt dieser Spieler?';const next=()=>{if(round===12){screen(`<div class="result-score"><strong>${points}</strong><span>von 12 Punkten</span><p>Beste Serie: ${streak}</p></div><h3>${label}-Challenge abgeschlossen</h3>`);score(points);again();return}
  const p=one(P),answer=p[key],all=uniq(key),opts=options(answer,all);screen(`<div class="challenge-head"><span>${round<4?'WARM-UP':round<8?'PROFI':'EXPERT'} · RUNDE ${round+1}/12</span><b>${points} PUNKTE</b></div><div class="face-stage"><div class="ph big"></div><p class="cr"></p></div><h2>${question}</h2><p class="m">${p.pos} · Jahrgang ${p.y}</p><div class="g face-options">${opts.map(x=>`<button>${x}</button>`).join('')}</div><p class="m">Serie: ${streak}</p>`);photo($('.ph'),p);const bs=[...app.querySelectorAll('.face-options button')];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.disabled=true);if(b.textContent===answer){points++;streak++;b.classList.add('ok');say('Richtig.')}else{streak=0;b.classList.add('bad');bs.find(x=>x.textContent===answer)?.classList.add('ok');say(`Richtig wäre ${answer} gewesen.`)}round++;const id=run;setTimeout(()=>id===run&&next(),850)})};next()}
@@ -604,6 +613,15 @@ const GAMES=[
 // Leihen 2026/27: Spieler zählt beim Leihverein, der Stammverein bleibt in der Karriere
 [['Ronald Araújo','FC Liverpool','FC Barcelona'],['Marc-André ter Stegen','Ajax Amsterdam','FC Barcelona'],['Alejandro Garnacho','Aston Villa','FC Chelsea','Argentinien','Sturm',2004,['Manchester United']],['Jack Grealish','Everton','Manchester City','England','Mittelfeld',1995,['Aston Villa']]].forEach(([n,to,from,c,pos,y,old])=>{let x=ALL.find(q=>q.n===n);
   if(!x){x={n,c,pos,y,club:to,path:[...old],w:n.replace(/ /g,'_')};ALL.push(x);P.push(x)}x.club=to;x.loan=from;[from,to].forEach(k=>{if(!x.path.includes(k))x.path.push(k)})});
+// Top-5-Kader: bekannte Spieler bekommen den aktuellen Verein, neue kommen dazu
+const POOL=(()=>{try{return JSON.parse(localStorage.getItem('anstoss-cfg')).pool}catch(e){return'known'}})()||'known';
+(()=>{const byTitle=new Map(ALL.map(x=>[x.w,x])),names=new Set(ALL.map(x=>x.n));(window.SQUAD||[]).forEach(q=>{let x=byTitle.get(q.w);
+  if(x){if(!x.loan){x.club=q.club;if(!x.path.includes(q.club))x.path.push(q.club)}return}
+  const n=names.has(q.n)?q.n+' ('+q.club+')':q.n;names.add(n);x={n,c:q.c,club:q.club,pos:q.pos,y:0,path:[q.club],w:q.w,extra:POOL!=='all'};ALL.push(x);P.push(x);byTitle.set(q.w,x)});
+ Object.entries(window.BIRTH||{}).forEach(([n,y])=>{const x=ALL.find(q=>q.n===n);if(x&&!x.y)x.y=y});
+ // ohne Geburtsjahr nicht in Altersspielen
+ for(let i=P.length-1;i>=0;i--)if(P[i].extra||!P[i].y)P.splice(i,1)})();
+Object.entries(window.CAREERS||{}).forEach(([n,l])=>{const x=ALL.find(q=>q.n===n);if(x)l.forEach(c=>{if(!x.path.includes(c))x.path.push(c)})});
 function start(g){run++;clearInterval(timer);cur=g;g[2]();window.scrollTo(0,0)}
 // ---- Oberfläche ----
 const sv=p=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
@@ -619,7 +637,7 @@ const hydrate=(root=app)=>root.querySelectorAll('[data-n]').forEach(e=>{const p=
 const shield=(t,a,b)=>`<span class="shield" style="background:linear-gradient(90deg,${a} 50%,${b} 50%)">${t}</span>`;
 let tab='home',query='';
 function guessFour(){const c=cfg(),pool=mix(pics().filter(p=>c.legends||!p.legend)).slice(0,c.rounds);let k=0,pts=0;const next=()=>{if(k===pool.length){screen(`<div class="result-score"><strong>${pts}/${pool.length}</strong><p>richtig erkannt</p></div>`);score(pts);return again()}
-  const p=pool[k],opts=mix([p,...mix(ALL.filter(x=>x!==p&&!x.legend&&x.pos===p.pos)).slice(0,c.options-1)]);
+  const p=pool[k],opts=mix([p,...mix(ALL.filter(x=>x!==p&&!x.legend&&x.pos===p.pos)).slice(0,L(1,3,5))]);
   screen(`<div class="prog"><b>${k+1} / ${pool.length}</b><div class="bar"><i style="width:${k/pool.length*100}%"></i></div></div><h2>Wie heißt dieser Spieler?</h2><div class="ph big"></div><p class="cr"></p><div class="answers">${opts.map(o=>`<button>${o.n}</button>`).join('')}</div><div class="tools"><button id="hint">Tipp: 50 Münzen (${me().coins})</button><button id="skip">Überspringen</button></div>`);
   photo($('.ph'),p);const bs=[...app.querySelectorAll('.answers button')],go=()=>{const id=run;k++;setTimeout(()=>id===run&&next(),900)};
   const lock=()=>[...bs,$('#hint'),$('#skip')].forEach(x=>x.disabled=true);
@@ -663,15 +681,15 @@ function menu(){run++;clearInterval(timer);const m=me(),lv=level(m.xp),day=Math.
   if($('#reset'))$('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.sure){try{Object.keys(localStorage).filter(k=>k.startsWith('anstoss-')).forEach(k=>localStorage.removeItem(k))}catch(e){}go('home')}else{b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen'}};
   hydrate()}
 // ---- Wappen, Missionen, Sammelalbum, Einstellungen ----
-const cfg=()=>({sound:true,vib:true,rounds:10,options:4,legends:false,accent:'#b4461f',big:false,anim:true,...J('cfg',{})});
+const cfg=()=>({sound:true,vib:true,rounds:10,level:'normal',pool:'known',legends:false,accent:'#b4461f',big:false,anim:true,...J('cfg',{})});
 const look=()=>{const c=cfg(),r=document.documentElement.style;r.setProperty('--acc',c.accent);r.fontSize='';document.body.style.zoom=c.big?1.12:1;document.body.classList.toggle('still',!c.anim)};
 // Wappen: eigene Datei aus crests/, sonst ein gezeichnetes Schild in Vereinsfarben
 const COL={'FC Bayern München':['#dc052d','#0066b2'],'FC Barcelona':['#a50044','#004d98'],'Real Madrid':['#f4f4f4','#d4af37'],'Borussia Dortmund':['#fde100','#111'],'FC Liverpool':['#c8102e','#8a0a20'],'Manchester City':['#6cabdd','#1c2c5b'],'Manchester United':['#da291c','#111'],'FC Chelsea':['#034694','#dba111'],'FC Arsenal':['#ef0107','#f4f4f4'],'Paris Saint-Germain':['#004170','#da291c'],'Inter Mailand':['#0068a8','#111'],'AC Mailand':['#fb090b','#111'],'Juventus Turin':['#111','#f4f4f4'],'SSC Neapel':['#12a0d7','#f4f4f4'],'Tottenham Hotspur':['#132257','#f4f4f4'],'Atlético Madrid':['#cb3524','#f4f4f4'],'Aston Villa':['#670e36','#95bfe5'],'Ajax Amsterdam':['#d2122e','#f4f4f4'],'Bayer 04 Leverkusen':['#e32221','#111'],'RB Leipzig':['#dd0741','#f4f4f4']};
 const CLUBSET=new Set(ALL.flatMap(p=>p.path));
 const slug=c=>norm(c.replace(/ü/g,'ue').replace(/ö/g,'oe').replace(/ä/g,'ae')).replace(/ /g,'-');
-const ABBR={'FC Bayern München':'FCB','FC Barcelona':'BAR','Borussia Dortmund':'BVB','SSC Neapel':'NAP','Manchester City':'MCI','Manchester United':'MUN','Paris Saint-Germain':'PSG','Real Madrid':'RMA','Atlético Madrid':'ATM','Tottenham Hotspur':'TOT','Bayer 04 Leverkusen':'B04','Borussia Mönchengladbach':'BMG','Inter Mailand':'INT','AC Mailand':'ACM','Juventus Turin':'JUV','FC Liverpool':'LIV','FC Arsenal':'ARS','Aston Villa':'AVL'};
+const ABBR={'Hamburger SV':'HSV','Eintracht Frankfurt':'SGE','SC Freiburg':'SCF','Werder Bremen':'SVW','FC Bayern München':'FCB','FC Barcelona':'BAR','Borussia Dortmund':'BVB','SSC Neapel':'NAP','Manchester City':'MCI','Manchester United':'MUN','Paris Saint-Germain':'PSG','Real Madrid':'RMA','Atlético Madrid':'ATM','Tottenham Hotspur':'TOT','Bayer 04 Leverkusen':'B04','Borussia Mönchengladbach':'BMG','Inter Mailand':'INT','AC Mailand':'ACM','Juventus Turin':'JUV','FC Liverpool':'LIV','FC Arsenal':'ARS','Aston Villa':'AVL'};
 const short=c=>ABBR[c]||c.replace(/^(FC|AC|AS|SSC|RB|VfB) /,'').slice(0,3).toUpperCase();
-function crest(el){const c=el.textContent.trim();if(el.dataset.crest!==undefined||!CLUBSET.has(c))return;const f=(window.CRESTS||{})[slug(c)],col=COL[c]||(()=>{let h=0;for(const x of c)h=(h*31+x.charCodeAt(0))%360;return[`hsl(${h} 60% 40%)`,`hsl(${(h+40)%360} 55% 28%)`]})();
+function crest(el){const c=el.textContent.trim();if(el.closest('.hub,.next,.rank,.clubs,.offer,.logo')||el.dataset.crest!==undefined||!CLUBSET.has(c))return;const f=(window.CRESTS||{})[slug(c)],col=COL[c]||(()=>{let h=0;for(const x of c)h=(h*31+x.charCodeAt(0))%360;return[`hsl(${h} 60% 40%)`,`hsl(${(h+40)%360} 55% 28%)`]})();
   el.dataset.crest=f?'':short(c);el.classList.add('has-crest');if(f){el.classList.add('img');el.style.setProperty('--img',`url("${f}")`)}el.style.setProperty('--a',col[0]);el.style.setProperty('--b',col[1])}
 // Ton und Vibration bei richtig oder falsch
 let ac,lastFx=0;function fx(good){const c=cfg(),t=Date.now();if(t-lastFx<300)return;lastFx=t;if(c.vib&&navigator.vibrate)navigator.vibrate(good?30:[60,40,60]);if(!c.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=good?880:180;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
@@ -686,16 +704,16 @@ function album(){const have=new Set(cards()),m=me(),mine=ALL.filter(p=>have.has(
   screen(`<p style="text-align:center">${have.size} von ${ALL.length} Karten · ${m.coins} Münzen</p><div class="bar"><i style="width:${have.size/ALL.length*100}%"></i></div><button class="gold">Kartenpack öffnen (3 Karten, 100 Münzen)</button><div id="new" class="stickers"></div><h3>Deine Sammlung</h3><div id="all" class="stickers"></div>`);
   const sticker=p=>`<div class="sticker${p.legend?' legend':''}">${face(p.n)}<b>${p.n}</b><small class="t-club">${p.club}</small></div>`;
   $('#all').innerHTML=mine.map(sticker).join('')||'<p class="m">Noch keine Karten.</p>';hydrate();
-  $('.gold').disabled=m.coins<100||have.size===ALL.length;$('.gold').onclick=()=>{const got=mix(ALL.filter(p=>!have.has(p.n))).slice(0,3);gain({coins:-100});S('cards',[...have,...got.map(p=>p.n)]);album();$('#new').innerHTML=got.map(sticker).join('');hydrate($('#new'));fx(true)}}
+  $('.gold').disabled=m.coins<100||have.size===ALL.length;$('.gold').onclick=()=>{const got=mix(ALL.filter(p=>!p.extra&&!have.has(p.n))).slice(0,3);gain({coins:-100});S('cards',[...have,...got.map(p=>p.n)]);album();$('#new').innerHTML=got.map(sticker).join('');hydrate($('#new'));fx(true)}}
 // Rundenende: Missionen abrechnen und direkt das nächste Spiel anbieten
 again=()=>{const m=me(),name=cur[0],first=!m.games[name];m.rounds++;m.xp+=first?150:50;m.coins+=first?40:10;m.games[name]=(m.games[name]||0)+1;const d=daily();let extra=first?'Neuer Modus entdeckt: +150 XP, +40 Münzen':'+50 XP, +10 Münzen';
   if(d.list.includes(name)&&!d.done.includes(name)){d.done.push(name);m.coins+=50;extra+=' · Mission erfüllt: +50 Münzen';if(d.done.length===3){m.coins+=200;m.xp+=300;extra+=' · Alle Missionen: +200 Münzen'}S('daily',d)}S('me',m);
   const next=GAMES.find(g=>d.list.includes(g[0])&&!d.done.includes(g[0]))||one(GAMES.filter(g=>g[2]!==season&&g[0]!==name&&!m.games[g[0]]))||one(GAMES.filter(g=>g[0]!==name&&g[2]!==season));
   const box=document.createElement('div');box.innerHTML=`<p class="msg">${extra}</p><button class="nextcard">${art(next[0])}<span><small>Als Nächstes${d.list.includes(next[0])&&!d.done.includes(next[0])?' · Mission':''}</small><b>${next[0]}</b></span></button><button class="gold">Nochmal</button>`;app.append(box);hydrate(box);box.querySelector('.nextcard').onclick=()=>start(next);box.querySelector('.gold').onclick=()=>start(cur)};
-const missions=()=>{const d=daily();return`<h3>Heutige Missionen ${d.done.length}/3</h3>${d.list.map(n=>{const g=GAMES.findIndex(x=>x[0]===n);return`<button class="task mission${d.done.includes(n)?' done':''}" data-g="${g}"><i></i><span>${n}</span><small>+50 Münzen</small></button>`}).join('')}<button class="gold" id="album">Sammelalbum · ${cards().length}/${ALL.length} Karten</button>`};
+let missions=()=>{const d=daily();return`<h3>Heutige Missionen ${d.done.length}/3</h3>${d.list.map(n=>{const g=GAMES.findIndex(x=>x[0]===n);return`<button class="task mission${d.done.includes(n)?' done':''}" data-g="${g}"><i></i><span>${n}</span><small>+50 Münzen</small></button>`}).join('')}<button class="gold" id="album">Sammelalbum · ${cards().length}/${ALL.length} Karten</button>`};
 function settings(){const c=cfg(),sw=(k,l)=>`<button class="set" data-k="${k}"><span>${l}</span><b>${c[k]?'An':'Aus'}</b></button>`,sel=(k,l,o)=>`<label class="set"><span>${l}</span><select data-k="${k}">${o.map(([v,t])=>`<option value="${v}"${String(c[k])===String(v)?' selected':''}>${t}</option>`).join('')}</select></label>`;
-  app.innerHTML=`${topbar('Einstellungen')}<h3>Feedback</h3>${sw('sound','Töne')}${sw('vib','Vibration')}<h3>Spieler-Raten</h3>${sel('rounds','Fragen pro Runde',[[5,'5'],[10,'10'],[20,'20']])}${sel('options','Antworten zur Auswahl',[[4,'4 (normal)'],[6,'6 (schwer)']])}${sw('legends','Legenden dabei')}<h3>Aussehen</h3>${sel('accent','Akzentfarbe',[['#b4461f','Terrakotta'],['#1f4f99','Blau'],['#7a2e5c','Beere'],['#1c1d20','Schwarz']])}${sw('big','Große Darstellung')}${sw('anim','Animationen')}<h3>Daten</h3><button class="set" id="reset"><span>Fortschritt zurücksetzen</span><b>›</b></button>`;
-  const save=(k,v)=>{S('cfg',{...cfg(),[k]:v});look();settings()};
+  app.innerHTML=`${topbar('Einstellungen')}<h3>Feedback</h3>${sw('sound','Töne')}${sw('vib','Vibration')}<h3>Schwierigkeit (alle Spiele)</h3>${sel('level','Stufe',[['easy','Leicht'],['normal','Normal'],['hard','Schwer']])}<p class="m">Gilt für Antwortauswahl, Versuche und Zeit.</p><h3>Spielerpool</h3>${sel('pool','Wer wird gefragt?',[['known','Bekannte Spieler'],['all','Alle aus den Top 5']])}<p class="m">Bei Suche, Grid und Aufstellung zählen immer alle.</p><h3>Spieler-Raten</h3>${sel('rounds','Fragen pro Runde',[[5,'5'],[10,'10'],[20,'20']])}${sw('legends','Legenden dabei')}<h3>Aussehen</h3>${sel('accent','Akzentfarbe',[['#b4461f','Terrakotta'],['#1f4f99','Blau'],['#7a2e5c','Beere'],['#1c1d20','Schwarz']])}${sw('big','Große Darstellung')}${sw('anim','Animationen')}<h3>Daten</h3><button class="set" id="reset"><span>Fortschritt zurücksetzen</span><b>›</b></button>`;
+  const save=(k,v)=>{S('cfg',{...cfg(),[k]:v});if(k==='pool')return location.reload();look();settings()};
   app.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>save(b.dataset.k,!cfg()[b.dataset.k]));app.querySelectorAll('select').forEach(s=>s.onchange=()=>save(s.dataset.k,isNaN(s.value)?s.value:+s.value));
   $('#home').onclick=()=>{tab='home';menu()};$('#reset').onclick=()=>{const b=$('#reset span');if(b.dataset.sure){try{Object.keys(localStorage).filter(k=>k.startsWith('anstoss-')).forEach(k=>localStorage.removeItem(k))}catch(e){}look();tab='home';menu()}else{b.dataset.sure=1;b.textContent='Wirklich löschen? Nochmal tippen'}}}
 const baseMenu=menu;menu=()=>{baseMenu();if(tab!=='home')return;const box=document.createElement('div');box.innerHTML=missions();app.querySelector('.four').before(box);
@@ -707,7 +725,7 @@ async function loadCrests(){if(Object.keys(window.CRESTS||{}).length)return;wind
   for(let i=0;i<l.length;i+=50){const part=l.slice(i,i+50);try{const q=(await(await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pilicense=any&pithumbsize=120&pilimit=50&titles='+encodeURIComponent(part.map(x=>x[1]).join('|')))).json()).query;
     const to={};[...(q.normalized||[]),...(q.redirects||[])].forEach(x=>to[x.from]=x.to);const pages=Object.values(q.pages);
     part.forEach(([name,t])=>{for(let k=0;k<3&&to[t];k++)t=to[t];const h=pages.find(x=>x.title===t);if(h&&h.thumbnail)CRESTS[slug(name)]=h.thumbnail.source})}catch(e){}}
-  if(tab==='home'&&app.querySelector('nav'))menu()}
+  if(app.querySelector('nav'))menu();else refreshLogos()}
 // ---- Start und Spielmodi nach dem Figma-Entwurf ----
 const GROUPS={Raten:['Spieler-Raten','Wer ist das?','Wer bin ich?','Foto-Zoom','Gesichter-Quiz','Karriereweg','Karriere-Archiv','Namens-Wordle','Verein-Quiz','Länder-Quiz','Der Außenseiter'],Aufstellen:['Starting XI','Missing XI','Karriere-Challenge','Tic-Tac-Toe','Fußball-Grid','Bingo','Verbindungen']};
 const tile=g=>`<button class="tile" data-g="${GAMES.indexOf(g)}">${art(g[0])}<b>${g[0]}</b><small>${g[1]}</small></button>`;
@@ -720,5 +738,84 @@ const oldMenu=menu;menu=()=>{oldMenu();
     hero.querySelectorAll('.fc').forEach(e=>e.remove());hero.insertAdjacentHTML('afterbegin',face(star,'star'));hero.insertAdjacentHTML('beforeend',`<div class="who">Star des Tages: ${star}</div>`);hydrate(hero);
     hero.insertAdjacentHTML('afterend',`<button class="daily"><span><small>SPIEL DES TAGES</small><b>${g[0]}</b></span><i>▶</i></button>`);$('.daily').onclick=()=>start(g);
     const h=[...app.querySelectorAll('h3')].find(x=>x.textContent==='Spiel des Tages');if(h){h.nextElementSibling.remove();h.remove()}}};
-if(cfg().accent==='#ffcc2f')S('cfg',{...cfg(),accent:'#b4461f'});look();menu();loadPhotos();loadCrests();
+if(cfg().accent==='#ffcc2f')S('cfg',{...cfg(),accent:'#b4461f'});look();// ---- Vereinslogos überall ----
+const logo=c=>{const f=(window.CRESTS||{})[slug(c)],col=COL[c]||(()=>{let h=0;for(const x of c)h=(h*31+x.charCodeAt(0))%360;return[`hsl(${h} 55% 40%)`,`hsl(${(h+40)%360} 50% 28%)`]})();
+  return f?`<span class="logo img" data-club="${c}" style="background-image:url('${f}')"></span>`:`<span class="logo" data-club="${c}" style="background:linear-gradient(90deg,${col[0]} 50%,${col[1]} 50%)">${short(c)}</span>`};
+const refreshLogos=()=>{app.querySelectorAll('[data-crest]').forEach(e=>{delete e.dataset.crest;e.classList.remove('has-crest','img')});app.querySelectorAll('button,b,small,div,span').forEach(e=>{if(!e.children.length)crest(e)});app.querySelectorAll('.logo[data-club]').forEach(e=>e.outerHTML=logo(e.dataset.club))};
+new MutationObserver(()=>requestAnimationFrame(()=>app.querySelectorAll('button,b,small,.row div').forEach(e=>{if(!e.children.length)crest(e)}))).observe(app,{childList:true,subtree:true});
+const oldArt=art;art=name=>{const set={'Fußball-Grid':['','FC Bayern München','Real Madrid','FC Barcelona',0,0,'FC Liverpool',0,0],'Bingo':['FC Arsenal',0,'Borussia Dortmund',0,'Paris Saint-Germain',0,'Inter Mailand',0,'Manchester City'],'Verein-Quiz':['FC Chelsea','AC Mailand','Atlético Madrid'],'Karriereweg':['Borussia Dortmund','FC Liverpool','Real Madrid'],'Verbindungen':['FC Bayern München','FC Bayern München','FC Bayern München','Real Madrid','Real Madrid','Real Madrid','FC Arsenal','FC Arsenal','FC Arsenal']}[name];
+  return set?`<div class="art"><div class="${set.length>3?'cells':'logos'}">${set.map(c=>c?logo(c):'<i>+</i>').join('')}</div></div>`:oldArt(name)};
+// ---- Karrieremodus ----
+const FALLBACK={'Bundesliga':['FC Bayern München','Borussia Dortmund','Bayer 04 Leverkusen','RB Leipzig','VfB Stuttgart','Eintracht Frankfurt','SC Freiburg','Borussia Mönchengladbach','Werder Bremen','Hamburger SV'],'Premier League':['FC Arsenal','Manchester City','FC Liverpool','FC Chelsea','Manchester United','Tottenham Hotspur','Aston Villa','Newcastle United','Everton','Brighton'],'La Liga':['FC Barcelona','Real Madrid','Atlético Madrid','Athletic Bilbao','Real Sociedad','Villarreal','Sevilla','Valencia'],'Serie A':['Inter Mailand','AC Mailand','Juventus Turin','SSC Neapel','AS Rom','Atalanta','Lazio','Fiorentina'],'Ligue 1':['Paris Saint-Germain','Marseille','AS Monaco','Lyon','Lille','Rennes']};
+const leagueClubs=l=>{const s=[...new Set((window.SQUAD||[]).filter(p=>p.league===l).map(p=>p.club))];return s.length>=16?s:FALLBACK[l]};
+const BEST=['Harry Kane','Kylian Mbappé','Lamine Yamal','Erling Haaland','Rodri','Pedri','Vitinha','Michael Olise','Ousmane Dembélé','Jude Bellingham','Vinícius Júnior','Khvicha Kvaratskhelia'];
+const isExtra=p=>(window.SQUAD||[]).some(q=>q.w===p.w)&&p.path.length<2&&!BEST.includes(p.n)&&p.y===0;
+const rating=n=>{const p=ALL.find(x=>x.n===n);if(!p)return 66;if(BEST.includes(n))return 91;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%97;return(p.extra||isExtra(p)?72:82)+h%7};
+const squadOf=c=>ALL.filter(p=>p.club===c&&!p.legend).map(p=>p.n).sort((a,b)=>rating(b)-rating(a));
+const NEED=['Tor','Abwehr','Abwehr','Abwehr','Abwehr','Mittelfeld','Mittelfeld','Mittelfeld','Sturm','Sturm','Sturm'];
+const best11=names=>{const used=new Set();return NEED.map((pos,i)=>{const n=names.find(x=>!used.has(x)&&ALL.find(p=>p.n===x)?.pos===pos);if(n)used.add(n);return n||'Nachwuchs '+(i+1)})};
+const avg=l=>Math.round(l.reduce((s,n)=>s+rating(n),0)/l.length);
+const clubPower=c=>avg(best11(squadOf(c)));
+const car=()=>J('career',null),saveCar=c=>S('career',c);
+const nameOf=n=>n.startsWith('Nachwuchs')?'Nachwuchs':n.split(' ').pop();
+function page(title,html){run++;clearInterval(timer);app.innerHTML=`${topbar(title)}${html}`;$('#home').onclick=()=>{tab='home';menu()};hydrate();window.scrollTo(0,0)}
+function pickClub(){page('Neue Karriere',`<p class="m">Wähle deinen Verein. Du führst ihn durch Liga und Europapokal.</p>${Object.keys(FALLBACK).map(l=>`<h3>${l}</h3><div class="clubs">${leagueClubs(l).map(c=>`<button data-c="${c}" data-l="${l}">${logo(c)}<em>${c}</em></button>`).join('')}</div>`).join('')}`);
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{newSeason({club:b.dataset.c,league:b.dataset.l,squad:squadOf(b.dataset.c),money:40,season:2026,titles:[]});hub()})}
+function newSeason(c){const clubs=leagueClubs(c.league).filter(x=>x!==c.club);c.fixtures=mix(clubs);c.day=0;c.cup=null;c.table=Object.fromEntries([c.club,...clubs].map(n=>[n,{p:0,d:0,g:0}]));saveCar(c)}
+const sorted=c=>Object.entries(c.table).sort((a,b)=>b[1].p-a[1].p||b[1].d-a[1].d);
+const opponent=c=>c.cup?c.cup.opp:c.fixtures[c.day];
+function hubHTML(c){const t=sorted(c),rank=t.findIndex(x=>x[0]===c.club)+1,o=opponent(c),round=c.cup?['Viertelfinale','Halbfinale','Finale'][c.cup.r]+' Champions League':`${c.league} · Spieltag ${c.day+1}/${c.fixtures.length}`;
+  return`<div class="hub">${logo(c.club)}<div><b>${c.club}</b><small>Saison ${c.season}/${(c.season+1)%100} · Platz ${rank} · ${c.money} Mio. € · Stärke ${avg(best11(c.squad))}</small></div></div>
+  <div class="next"><small>${round}</small><div>${logo(c.club)}<span>VS</span>${logo(o)}</div><b>${o}</b><small>Gegnerstärke ${clubPower(o)}</small><button id="kick" class="gold">Anpfiff</button></div>
+  <div class="g g3"><button id="squad">Kader</button><button id="market">Transfers</button><button id="tab">Tabelle</button></div>`}
+function bindHub(){$('#kick').onclick=match;$('#squad').onclick=squadView;$('#market').onclick=market;$('#tab').onclick=tableView}
+function hub(){const c=car();if(!c)return pickClub();page('Karriere',hubHTML(c)+(c.titles.length?`<h3>Titel</h3>${c.titles.map(t=>`<p>${t}</p>`).join('')}`:'')+'<button id="quit" style="width:100%;margin-top:14px">Karriere beenden</button>');bindHub();
+  $('#quit').onclick=e=>{if(e.target.dataset.sure){S('career',null);pickClub()}else{e.target.dataset.sure=1;e.target.textContent='Wirklich beenden? Nochmal tippen'}}}
+function squadView(){const c=car(),xi=best11(c.squad);let i=0;page('Aufstellung',`<div class="pitch">${[3,3,4,1].map((n,r)=>{const start=[8,5,1,0][r],len=[3,3,4,1][r];return`<div>${xi.slice(start,start+len).map(x=>`<span class="slot">${x.startsWith('Nach')?'<span class="fc">?</span>':face(x)}<small>${nameOf(x)} ${rating(x)}</small></span>`).join('')}</div>`}).join('')}</div><p class="m">Die stärksten Spieler jeder Position stehen automatisch in der Elf. Stärke ist ein Spielwert.</p><h3>Bank</h3><p>${c.squad.filter(n=>!xi.includes(n)).join(', ')||'leer'}</p>`)}
+function market(){const c=car();if(!c.offers||c.offerDay!==c.season+'-'+c.day){c.offers=mix(ALL.filter(p=>!p.legend&&p.y&&!c.squad.includes(p.n))).slice(0,8).map(p=>p.n);c.offerDay=c.season+'-'+c.day;saveCar(c)}
+  const price=n=>Math.max(3,Math.round((rating(n)-70)**2/3));
+  page('Transfermarkt',`<p>Budget: <b>${c.money} Mio. €</b></p>${c.offers.filter(n=>!c.squad.includes(n)).map(n=>{const p=ALL.find(x=>x.n===n);return`<button class="offer" data-n2="${n}"${price(n)>c.money?' disabled':''}>${face(n)}<span><b>${n}</b><small>${p.pos} · Stärke ${rating(n)}</small></span>${logo(p.club)}<em>${price(n)} Mio.</em></button>`}).join('')}<p class="m">Neue Angebote nach jedem Spiel. Preise sind Spielwerte.</p>`);
+  app.querySelectorAll('[data-n2]').forEach(b=>b.onclick=()=>{const x=car(),n=b.dataset.n2;x.money-=price(n);x.squad.push(n);saveCar(x);fx(true);market()})}
+function tableView(){const c=car();page('Tabelle',sorted(c).map(([n,t],i)=>`<div class="rank${n===c.club?' mine':''}"><b>${i+1}</b>${logo(n)}<span>${n}</span><small>${t.d>0?'+':''}${t.d}</small><b>${t.p}</b></div>`).join(''))}
+// Spielsituationen: jede ist eine Frage
+function question(kind){const pool=pics().filter(p=>!p.legend&&!p.extra&&p.y),p=one(pool);
+  if(kind==='Elfmeter')return{text:'Wer ist das?',p,a:p.n,all:pool.filter(x=>x.pos===p.pos).map(x=>x.n)};
+  if(kind==='Konter')return{text:`Wo spielt ${p.n}?`,p,a:p.club,all:[...new Set(pool.map(x=>x.club))]};
+  if(kind==='Freistoß')return{text:`Für welches Land spielt ${p.n}?`,p,a:p.c,all:[...new Set(pool.map(x=>x.c))]};
+  if(kind==='Ecke'){const q=one(pool.filter(x=>x.y!==p.y));return{text:'Wer ist älter?',a:p.y<q.y?p.n:q.n,all:[p.n,q.n],two:1}}
+  return{text:`Auf welcher Position spielt ${p.n}?`,p,a:p.pos,all:['Tor','Abwehr','Mittelfeld','Sturm']}}
+function match(){const c=car(),o=opponent(c),diff=avg(best11(c.squad))-clubPower(o),xi=best11(c.squad).filter(n=>!n.startsWith('Nach'));
+  const scenes=mix(['att','att','att','att','def','def','def','def']),score={us:0,them:0},log=[];let i=0;
+  const head=m=>`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><div class="bar"><i style="width:${m/.9}%"></i></div><p class="m" style="text-align:center">${m}. Minute</p>`;
+  const next=()=>{if(i===scenes.length)return finish();const attack=scenes[i]==='att',kind=attack?one(['Elfmeter','Konter','Freistoß','Ecke']):one(['Abwehr','Konter','Freistoß']),q=question(kind),minute=8+i*11,who=one(xi.length?xi:['Dein Team']);
+    const n=Math.min(L(2,4,5),q.all.length),opts=q.two?q.all:mix([q.a,...mix(q.all.filter(x=>x!==q.a)).slice(0,n-1)]);let left=L(15,11,8)+(diff>3?2:diff<-3?-2:0);
+    page(attack?kind:'Du verteidigst',`${head(minute)}<p class="scene ${attack?'att':'def'}">${attack?`${who} ${kind==='Elfmeter'?'legt sich den Ball zum Elfmeter hin':kind==='Ecke'?'schlägt die Ecke':kind==='Konter'?'startet den Konter':'steht am Freistoß'}.`:`${o} greift an. Halte dagegen!`}</p>${q.p?'<div class="ph big"></div>':''}<h2>${q.text}</h2><p class="clock">${left}</p><div class="answers">${opts.map(x=>`<button>${x}</button>`).join('')}</div>`);
+    if(q.p)photo($('.ph'),q.p);const id=run,bs=[...app.querySelectorAll('.answers button')];
+    const resolve=b=>{clearInterval(timer);bs.forEach(x=>{x.disabled=true;if(x.textContent===String(q.a))x.classList.add('ok')});const right=b&&b.textContent===String(q.a);if(b&&!right)b.classList.add('bad');
+      let text;if(attack){if(right&&Math.random()<Math.min(.9,.6+diff/50)){score.us++;text=`TOR! ${who} trifft.`}else text=right?'Knapp vorbei!':'Chance vertan.'}
+      else{if(Math.random()<(right?Math.max(.03,.1-diff/100):Math.min(.85,.6-diff/50))){score.them++;text=`Gegentor durch ${o}.`}else text='Abgewehrt!'}
+      $('.clock').textContent=text;app.querySelector('.scoreboard b').textContent=`${score.us} : ${score.them}`;i++;setTimeout(()=>run===id&&next(),1500)};
+    bs.forEach(b=>b.onclick=()=>resolve(b));timer=setInterval(()=>{if(run!==id)return clearInterval(timer);if(--left<=0)resolve(null);else $('.clock').textContent=left},1000)};
+  const goals=d=>{let g=0;for(let k=0;k<5;k++)if(Math.random()<.24+d/150)g++;return g};
+  const finish=()=>{let note='';if(c.cup&&score.us===score.them){const win=Math.random()<.5+diff/40;score[win?'us':'them']++;note='Entscheidung in der Verlängerung.'}
+    const won=score.us>score.them,draw=score.us===score.them,money=won?12:draw?5:2;c.money+=money;gain({xp:won?200:80,coins:won?40:15,rounds:1});
+    if(c.cup){if(!won){note+=' Aus in der Champions League.';endSeason(c)}else if(c.cup.r===2){c.titles.push(`Champions League ${c.season+1}`);c.money+=60;note+=' Du gewinnst die Champions League!';endSeason(c)}else{c.cup.r++;c.cup.opp=cupOpp(c);note+=' Du bist weiter.'}}
+    else{const add=(n,a,b)=>{const t=c.table[n];t.d+=a-b;t.p+=a>b?3:a===b?1:0};add(c.club,score.us,score.them);add(o,score.them,score.us);
+      const rest=mix(Object.keys(c.table).filter(n=>n!==c.club&&n!==o));for(let k=0;k+1<rest.length;k+=2){const d=clubPower(rest[k])-clubPower(rest[k+1]),a=goals(d),b=goals(-d);add(rest[k],a,b);add(rest[k+1],b,a)}
+      c.day++;if(c.day>=c.fixtures.length){const rank=sorted(c).findIndex(x=>x[0]===c.club)+1;if(rank===1){c.titles.push(`${c.league} ${c.season+1}`);c.money+=40;note=`Meister! `}else note=`Saison beendet auf Platz ${rank}. `;
+        if(rank<=4){c.cup={r:0};c.cup.opp=cupOpp(c);note+='Du spielst um die Champions League.'}else endSeason(c)}}
+    saveCar(c);page('Abpfiff',`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><h2>${won?'Sieg!':draw?'Unentschieden':'Niederlage'}</h2><p style="text-align:center">+${money} Mio. € ${note}</p><button class="gold" id="on">Weiter</button>`);fx(won);$('#on').onclick=hub};
+  next()}
+const cupOpp=c=>one(['Real Madrid','FC Barcelona','FC Bayern München','Paris Saint-Germain','Manchester City','FC Liverpool','FC Arsenal','Inter Mailand'].filter(x=>x!==c.club));
+function endSeason(c){c.season++;newSeason(c)}
+// Startseite: Karriere im Mittelpunkt
+const prevMenu=menu;menu=()=>{prevMenu();if(tab!=='home'){refreshSoon();return}const c=car(),navEl=app.querySelector('nav'),daily=$('.daily');
+  const box=document.createElement('div');box.className='start';box.innerHTML=`<div class="top"><h1 style="flex:1;margin:0">ANSTOSS</h1><button class="gear" aria-label="Einstellungen" style="position:static;line-height:0">${sv(IC.gear).replace('<svg','<svg width="22" height="22"')}</button></div>${c?hubHTML(c):`<div class="next"><small>KARRIEREMODUS</small><b>Dein Verein. Deine Saison.</b><p class="m">Echte Klubs, Tore durch Wissen, Transfers und Champions League.</p><div class="logos">${['FC Bayern München','Real Madrid','FC Liverpool','FC Barcelona'].map(logo).join('')}</div><button id="new" class="gold">Karriere starten</button></div>`}<h3>Freies Spiel</h3><button id="free" style="width:100%">Alle Modi</button>${missions()}`;
+  app.innerHTML='';app.append(box,navEl);if(daily){box.append(daily)}if(c)bindHub();else $('#new').onclick=pickClub;$('#free').onclick=()=>{tab='modi';menu()};$('#album').onclick=()=>start(['Sammelalbum','Sammle alle Spielerkarten.',album]);box.querySelector('.gear').onclick=settings;box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>start(GAMES[+b.dataset.g]));
+  navEl.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;menu()});hydrate()};
+const refreshSoon=()=>requestAnimationFrame(()=>app.querySelectorAll('button,b,small').forEach(e=>{if(!e.children.length)crest(e)}));
+// Missionen als eine kompakte Karte mit drei Kacheln
+missions=()=>{const d=daily(),n=d.done.length;return`<div class="quest"><div class="qhead"><b>Heute</b><span>${n===3?'Alles erledigt':n+' von 3 · Bonus 200 Münzen'}</span></div><div class="bar"><i style="width:${n/3*100}%"></i></div><div class="qrow">${d.list.map(m=>`<button class="qtile${d.done.includes(m)?' done':''}" data-g="${GAMES.findIndex(g=>g[0]===m)}">${art(m)}<span>${m}</span><em>${d.done.includes(m)?'✓ erledigt':'+50'}</em></button>`).join('')}</div></div><button id="album" style="width:100%">Sammelalbum · ${cards().length} Karten</button>`};
+window.androidBack=()=>{const b=$('#back')||$('#home');if(b){b.click();return true}if(tab!=='home'){tab='home';menu();return true}return false};
+menu();loadPhotos();loadCrests();
 </script></body></html>
