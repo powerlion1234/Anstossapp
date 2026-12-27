@@ -63,6 +63,7 @@ nav{background:#fff}.banner{display:none}.sticker.legend{border-color:var(--acc)
 .offer{display:flex;gap:10px;align-items:center;width:100%;margin-bottom:6px;text-align:left;padding:8px}.offer .fc{width:52px;height:52px;border-radius:50%;flex:none}.offer span:nth-child(2){flex:1}.offer small{display:block;color:var(--mute)}.offer em{font-style:normal;color:var(--acc)}.rank.mine{border:2px solid var(--acc)}span.slot{text-align:center}
 .quest{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:18px 0 10px}.qhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.qhead b{font:800 22px var(--cond)}.qhead span{font-size:12px;color:var(--mute)}.quest .bar{height:5px}
 .qrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.qtile{display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:center}.qtile .art{width:100%;height:70px}.qtile .art .cells{transform:scale(.62)}.qtile .art .logos{transform:scale(.7);gap:4px}.qtile .art.big{font-size:14px}.qtile .art svg{width:36px;height:36px}.qtile span{font-size:11px;line-height:1.2;padding:6px 4px 2px;flex:1}.qtile em{font:700 11px var(--cond);font-style:normal;color:var(--acc);padding-bottom:6px}.qtile.done{opacity:.55}.qtile.done em{color:var(--ok)}
+.slot i,.offer i{display:block;font:800 11px var(--cond);font-style:normal}.up{color:var(--ok)}.down{color:var(--bad)}.pitch .slot{color:var(--fg)}.pitch .slot.sel{outline:3px solid var(--acc);border-radius:10px}.rank .fc{width:36px;height:36px;border-radius:50%;flex:none}.rank .logo{width:26px;height:30px;font-size:7px;flex:none}
 </style></head><body><main id="app"></main><script src="crests.js"></script><script src="squad.js"></script><script src="birth.js"></script><script src="careers.js"></script><script src="photos.js"></script><script>// Stand 24.12.2026. Format: Name|Land|Verein|Position|Geburtsjahr|frühere Vereine|Wikipedia-Titel
 const RAW=`Harry Kane|England|Bayern|Sturm|1993|Tottenham
 Kylian Mbappé|Frankreich|Real Madrid|Sturm|1998|Monaco,PSG
@@ -750,32 +751,48 @@ const FALLBACK={'Bundesliga':['FC Bayern München','Borussia Dortmund','Bayer 04
 const leagueClubs=l=>{const s=[...new Set((window.SQUAD||[]).filter(p=>p.league===l).map(p=>p.club))];return s.length>=16?s:FALLBACK[l]};
 const BEST=['Harry Kane','Kylian Mbappé','Lamine Yamal','Erling Haaland','Rodri','Pedri','Vitinha','Michael Olise','Ousmane Dembélé','Jude Bellingham','Vinícius Júnior','Khvicha Kvaratskhelia'];
 const isExtra=p=>(window.SQUAD||[]).some(q=>q.w===p.w)&&p.path.length<2&&!BEST.includes(p.n)&&p.y===0;
-const rating=n=>{const p=ALL.find(x=>x.n===n);if(!p)return 66;if(BEST.includes(n))return 91;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%97;return(p.extra||isExtra(p)?72:82)+h%7};
+let BYNAME=null,CUR=null,CURREAD=false;
+const info=n=>{if(!BYNAME||BYNAME.size<ALL.length)BYNAME=new Map(ALL.map(x=>[x.n,x]));return BYNAME.get(n)};
+const curve=a=>a<=21?3:a<=24?2:a<=28?1:a<=29?0:a<=32?-1:a<=35?-2:-3;
+const rating=n=>{if(!CURREAD){CUR=J('career',null);CURREAD=true}let v=baseRating(n);const c=CUR,p=info(n);if(c&&p){if(c.dev&&c.dev[n]!==undefined)v+=c.dev[n];else if(p.y)for(let y=2026;y<c.season;y++)v+=curve(y-p.y)}return Math.max(50,Math.min(99,Math.round(v)))};
+const baseRating=n=>{const p=info(n);if(!p)return 66;if(BEST.includes(n))return 91;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%97;return(p.extra||isExtra(p)?72:82)+h%7};
 const squadOf=c=>ALL.filter(p=>p.club===c&&!p.legend).map(p=>p.n).sort((a,b)=>rating(b)-rating(a));
 const NEED=['Tor','Abwehr','Abwehr','Abwehr','Abwehr','Mittelfeld','Mittelfeld','Mittelfeld','Sturm','Sturm','Sturm'];
 const best11=names=>{const used=new Set();return NEED.map((pos,i)=>{const n=names.find(x=>!used.has(x)&&ALL.find(p=>p.n===x)?.pos===pos);if(n)used.add(n);return n||'Nachwuchs '+(i+1)})};
 const avg=l=>Math.round(l.reduce((s,n)=>s+rating(n),0)/l.length);
 const clubPower=c=>avg(best11(squadOf(c)));
-const car=()=>J('career',null),saveCar=c=>S('career',c);
+const car=()=>{const c=J('career',null);if(c){c.dev=c.dev||{};c.start=c.start||{};c.goals=c.goals||{};if(!c.xi)c.xi=best11(c.squad)}CUR=c;CURREAD=true;return c},saveCar=c=>{CUR=c;CURREAD=true;S('career',c)};
+// Elf der Karriere: eigene Wahl, Lücken werden automatisch gefüllt
+const lineup=c=>{const auto=best11(c.squad),used=new Set();return NEED.map((pos,i)=>{let n=c.xi&&c.xi[i];if(!n||!c.squad.includes(n)||used.has(n))n=auto.find(x=>!used.has(x)&&info(x)?.pos===pos)||'Nachwuchs '+(i+1);used.add(n);return n})};
+// Entwicklung: Leistung zählt, das Alter verstärkt oder bremst
+function develop(c,n,pts){const p=info(n);if(!p)return;const age=p.y?c.season-p.y:27,f=pts>0?(age<=23?1.6:age>=32?.5:1):(age<=23?.7:age>=32?1.5:1);if(c.start[n]===undefined)c.start[n]=rating(n)-(0);c.dev[n]=Math.max(-20,Math.min(15,(c.dev[n]||0)+pts*f))}
+const goal=(c,n,club)=>{const k=n+'|'+club;c.goals[k]=(c.goals[k]||0)+1};
+function scorerOf(c,club){const l=(club===c.club?lineup(c):best11(squadOf(club))).filter(n=>info(n)&&info(n).pos!=='Tor');if(!l.length)return'Stürmer '+club;const w=l.map(n=>({Sturm:6,Mittelfeld:3,Abwehr:1})[info(n).pos]*Math.max(1,rating(n)-70));let r=Math.random()*w.reduce((a,b)=>a+b,0);return l[w.findIndex(x=>(r-=x)<0)]||l[0]}
+function scorersView(){const c=car(),list=Object.entries(c.goals).map(([k,g])=>{const[n,club]=k.split('|');return{n,club,g}}).sort((a,b)=>b.g-a.g).slice(0,20);
+  page('Torschützen',`<p class="m">Saison ${c.season}/${(c.season+1)%100}</p>${list.map((x,i)=>`<div class="rank${x.club===c.club?' mine':''}"><b>${i+1}</b>${info(x.n)?face(x.n):'<span class="fc"></span>'}<span>${x.n}</span>${logo(x.club)}<b>${x.g}</b></div>`).join('')||'<p>Noch keine Tore.</p>'}`)}
 const nameOf=n=>n.startsWith('Nachwuchs')?'Nachwuchs':n.split(' ').pop();
 function page(title,html){run++;clearInterval(timer);app.innerHTML=`${topbar(title)}${html}`;$('#home').onclick=()=>{tab='home';menu()};hydrate();window.scrollTo(0,0)}
 function pickClub(){page('Neue Karriere',`<p class="m">Wähle deinen Verein. Du führst ihn durch Liga und Europapokal.</p>${Object.keys(FALLBACK).map(l=>`<h3>${l}</h3><div class="clubs">${leagueClubs(l).map(c=>`<button data-c="${c}" data-l="${l}">${logo(c)}<em>${c}</em></button>`).join('')}</div>`).join('')}`);
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{newSeason({club:b.dataset.c,league:b.dataset.l,squad:squadOf(b.dataset.c),money:40,season:2026,titles:[]});hub()})}
-function newSeason(c){const clubs=leagueClubs(c.league).filter(x=>x!==c.club);c.fixtures=mix(clubs);c.day=0;c.cup=null;c.table=Object.fromEntries([c.club,...clubs].map(n=>[n,{p:0,d:0,g:0}]));saveCar(c)}
+function newSeason(c){c.dev=c.dev||{};c.goals={};c.start={};if(c.season>2026)(c.squad||[]).forEach(n=>{const p=info(n);if(p){c.start[n]=rating(n);c.dev[n]=(c.dev[n]||0)+(p.y?curve(c.season-p.y):0)}});const clubs=leagueClubs(c.league).filter(x=>x!==c.club);c.fixtures=mix(clubs);c.day=0;c.cup=null;c.table=Object.fromEntries([c.club,...clubs].map(n=>[n,{p:0,d:0,g:0}]));saveCar(c)}
 const sorted=c=>Object.entries(c.table).sort((a,b)=>b[1].p-a[1].p||b[1].d-a[1].d);
 const opponent=c=>c.cup?c.cup.opp:c.fixtures[c.day];
 function hubHTML(c){const t=sorted(c),rank=t.findIndex(x=>x[0]===c.club)+1,o=opponent(c),round=c.cup?['Viertelfinale','Halbfinale','Finale'][c.cup.r]+' Champions League':`${c.league} · Spieltag ${c.day+1}/${c.fixtures.length}`;
-  return`<div class="hub">${logo(c.club)}<div><b>${c.club}</b><small>Saison ${c.season}/${(c.season+1)%100} · Platz ${rank} · ${c.money} Mio. € · Stärke ${avg(best11(c.squad))}</small></div></div>
+  return`<div class="hub">${logo(c.club)}<div><b>${c.club}</b><small>Saison ${c.season}/${(c.season+1)%100} · Platz ${rank} · ${c.money} Mio. € · Stärke ${avg(lineup(c))}</small></div></div>
   <div class="next"><small>${round}</small><div>${logo(c.club)}<span>VS</span>${logo(o)}</div><b>${o}</b><small>Gegnerstärke ${clubPower(o)}</small><button id="kick" class="gold">Anpfiff</button></div>
-  <div class="g g3"><button id="squad">Kader</button><button id="market">Transfers</button><button id="tab">Tabelle</button></div>`}
-function bindHub(){$('#kick').onclick=match;$('#squad').onclick=squadView;$('#market').onclick=market;$('#tab').onclick=tableView}
+  <div class="g g3"><button id="squad">Kader</button><button id="market">Transfers</button><button id="tab">Tabelle</button></div><button id="top" style="width:100%;margin-top:8px">Torschützenliste</button>`}
+function bindHub(){$('#kick').onclick=match;$('#squad').onclick=()=>squadView();$('#market').onclick=market;$('#tab').onclick=tableView;$('#top').onclick=scorersView}
 function hub(){const c=car();if(!c)return pickClub();page('Karriere',hubHTML(c)+(c.titles.length?`<h3>Titel</h3>${c.titles.map(t=>`<p>${t}</p>`).join('')}`:'')+'<button id="quit" style="width:100%;margin-top:14px">Karriere beenden</button>');bindHub();
   $('#quit').onclick=e=>{if(e.target.dataset.sure){S('career',null);pickClub()}else{e.target.dataset.sure=1;e.target.textContent='Wirklich beenden? Nochmal tippen'}}}
-function squadView(){const c=car(),xi=best11(c.squad);let i=0;page('Aufstellung',`<div class="pitch">${[3,3,4,1].map((n,r)=>{const start=[8,5,1,0][r],len=[3,3,4,1][r];return`<div>${xi.slice(start,start+len).map(x=>`<span class="slot">${x.startsWith('Nach')?'<span class="fc">?</span>':face(x)}<small>${nameOf(x)} ${rating(x)}</small></span>`).join('')}</div>`}).join('')}</div><p class="m">Die stärksten Spieler jeder Position stehen automatisch in der Elf. Stärke ist ein Spielwert.</p><h3>Bank</h3><p>${c.squad.filter(n=>!xi.includes(n)).join(', ')||'leer'}</p>`)}
+function squadView(pick){const c=car(),xi=lineup(c),sel=typeof pick==='number'?pick:-1;
+  const arrow=n=>{const d=c.start[n]===undefined?0:rating(n)-c.start[n];return d>0?`<i class="up">▲${d}</i>`:d<0?`<i class="down">▼${-d}</i>`:''};
+  page('Aufstellung',`<p class="m">Tippe eine Position an und wähle den Spieler.</p><div class="pitch">${[[8,3],[5,3],[1,4],[0,1]].map(([st,len])=>`<div>${xi.slice(st,st+len).map((x,j)=>`<button class="slot${st+j===sel?' sel':''}" data-k="${st+j}">${info(x)?face(x):'<span class="fc">?</span>'}<small>${nameOf(x)} ${rating(x)}</small>${arrow(x)}</button>`).join('')}</div>`).join('')}</div><h3>${sel<0?'Bank':'Ersatz für '+NEED[sel]}</h3><div id="bench">${c.squad.filter(n=>!xi.includes(n)&&(sel<0||info(n)?.pos===NEED[sel])).sort((a,b)=>rating(b)-rating(a)).map(n=>`<button class="offer" data-b="${n}">${face(n)}<span><b>${n}</b><small>${info(n)?.pos||''} · Stärke ${rating(n)} ${info(n)?.y?'· '+(c.season-info(n).y)+' J.':''}</small></span>${arrow(n)}</button>`).join('')||'<p class="m">Kein Ersatz auf dieser Position.</p>'}</div>`);
+  app.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>squadView(+e.dataset.k));
+  app.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{const x=car(),n=e.dataset.b,k=sel>=0?sel:NEED.indexOf(info(n)?.pos);if(k<0)return;x.xi=lineup(x);x.xi[k]=n;saveCar(x);squadView()})}
 function market(){const c=car();if(!c.offers||c.offerDay!==c.season+'-'+c.day){c.offers=mix(ALL.filter(p=>!p.legend&&p.y&&!c.squad.includes(p.n))).slice(0,8).map(p=>p.n);c.offerDay=c.season+'-'+c.day;saveCar(c)}
   const price=n=>Math.max(3,Math.round((rating(n)-70)**2/3));
   page('Transfermarkt',`<p>Budget: <b>${c.money} Mio. €</b></p>${c.offers.filter(n=>!c.squad.includes(n)).map(n=>{const p=ALL.find(x=>x.n===n);return`<button class="offer" data-n2="${n}"${price(n)>c.money?' disabled':''}>${face(n)}<span><b>${n}</b><small>${p.pos} · Stärke ${rating(n)}</small></span>${logo(p.club)}<em>${price(n)} Mio.</em></button>`}).join('')}<p class="m">Neue Angebote nach jedem Spiel. Preise sind Spielwerte.</p>`);
-  app.querySelectorAll('[data-n2]').forEach(b=>b.onclick=()=>{const x=car(),n=b.dataset.n2;x.money-=price(n);x.squad.push(n);saveCar(x);fx(true);market()})}
+  app.querySelectorAll('[data-n2]').forEach(b=>b.onclick=()=>{const x=car(),n=b.dataset.n2;x.money-=price(n);x.xi=lineup(x);x.squad.push(n);x.start[n]=rating(n);const pos=info(n)?.pos;let worst=-1;NEED.forEach((q,i)=>{if(q===pos&&(worst<0||rating(x.xi[i])<rating(x.xi[worst])))worst=i});if(worst>=0&&rating(n)>rating(x.xi[worst]))x.xi[worst]=n;saveCar(x);fx(true);market()})}
 function tableView(){const c=car();page('Tabelle',sorted(c).map(([n,t],i)=>`<div class="rank${n===c.club?' mine':''}"><b>${i+1}</b>${logo(n)}<span>${n}</span><small>${t.d>0?'+':''}${t.d}</small><b>${t.p}</b></div>`).join(''))}
 // Spielsituationen: jede ist eine Frage
 const recentMatchPlayers=[];
@@ -785,7 +802,7 @@ function question(kind){const pool=pics().filter(p=>!p.legend&&!p.extra&&p.y);co
   if(kind==='Freistoß')return{text:`Für welches Land spielt ${p.n}?`,p,a:p.c,all:[...new Set(pool.map(x=>x.c))]};
   if(kind==='Ecke'){const q=one(pool.filter(x=>x.y!==p.y));return{text:'Wer ist älter?',a:p.y<q.y?p.n:q.n,all:[p.n,q.n],two:1}}
   return{text:`Auf welcher Position spielt ${p.n}?`,p,a:p.pos,all:['Tor','Abwehr','Mittelfeld','Sturm']}}
-function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=avg(best11(c.squad))-clubPower(o),xi=best11(c.squad);
+function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=avg(lineup(c))-clubPower(o),xi=lineup(c);
   // Angriffe werden nur von offensiven Positionen ausgeführt: nie von Torwart oder Abwehr.
   const attackPlayer=kind=>{const strikers=xi.slice(8,11).filter(n=>!n.startsWith('Nach'));const mids=xi.slice(5,8).filter(n=>!n.startsWith('Nach'));const pool=kind==='Elfmeter'?strikers:kind==='Konter'?[...strikers,...mids]:[...mids,...strikers];return one(pool.length?pool:[kind==='Elfmeter'?'Nachwuchs-Stürmer':'Nachwuchs-Offensivspieler'])};
   const scenes=mix(['att','att','att','att','def','def','def','def']),score={us:0,them:0},log=[];let i=0;
@@ -796,16 +813,19 @@ function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=av
     page(attack?kind:'Du verteidigst',`${head(minute)}<p class="scene ${attack?'att':'def'}">${attack?`${who} ${kind==='Elfmeter'?'legt sich den Ball zum Elfmeter hin':kind==='Ecke'?'schlägt die Ecke':kind==='Konter'?'startet den Konter':'steht am Freistoß'}.`:`${o} greift an. Halte dagegen!`}</p>${q.p?'<div class="ph big"></div>':''}<h2>${q.text}</h2><p class="clock">${left}</p><div class="answers">${opts.map(x=>`<button>${x}</button>`).join('')}</div>`);
     if(q.p)photo($('.ph'),q.p);const id=run,bs=[...app.querySelectorAll('.answers button')];
     const resolve=b=>{clearInterval(timer);bs.forEach(x=>{x.disabled=true;if(x.textContent===String(q.a))x.classList.add('ok')});const right=b&&b.textContent===String(q.a);if(b&&!right)b.classList.add('bad');
-      let text;if(attack){if(right&&Math.random()<Math.max(.48,Math.min(.82,.64+diff/100))){score.us++;text=`TOR! ${who} trifft.`}else text=right?'Gute Lösung, aber der Abschluss geht knapp vorbei.':'Chance vertan – falsche Entscheidung.'}
-      else{if(right){text='Stark verteidigt – kein Gegentor.'}else if(Math.random()<Math.max(.12,Math.min(.72,.42-diff/100))){score.them++;text=`Gegentor durch ${o}.`}else text='Angriff abgewehrt – knapp gerettet.'}
+      let text;if(attack){if(right&&Math.random()<Math.max(.48,Math.min(.82,.64+diff/100))){score.us++;goal(c,who,c.club);if(info(who))log.push(who);text=`TOR! ${who} trifft.`}else text=right?'Gute Lösung, aber der Abschluss geht knapp vorbei.':'Chance vertan – falsche Entscheidung.'}
+      else{if(right){text='Stark verteidigt – kein Gegentor.'}else if(Math.random()<Math.max(.12,Math.min(.72,.42-diff/100))){score.them++;const sc=scorerOf(c,o);goal(c,sc,o);text=`Gegentor durch ${sc}.`}else text='Angriff abgewehrt – knapp gerettet.'}
       $('.clock').textContent=text;app.querySelector('.scoreboard b').textContent=`${score.us} : ${score.them}`;i++;setTimeout(()=>run===id&&next(),1500)};
     bs.forEach(b=>b.onclick=()=>resolve(b));timer=setInterval(()=>{if(run!==id)return clearInterval(timer);if(--left<=0)resolve(null);else $('.clock').textContent=left},1000)};
   const goals=d=>{let g=0;for(let k=0;k<5;k++)if(Math.random()<.24+d/150)g++;return g};
   const finish=()=>{let note='';if(c.cup&&score.us===score.them){const win=Math.random()<.5+diff/40;score[win?'us':'them']++;note='Entscheidung in der Verlängerung.'}
-    const won=score.us>score.them,draw=score.us===score.them,money=won?12:draw?5:2;c.money+=money;gain({xp:won?200:80,coins:won?40:15,rounds:1});
+    const won=score.us>score.them,draw=score.us===score.them,money=won?12:draw?5:2;c.money+=money;
+    if(note){const n=won?scorerOf(c,c.club):scorerOf(c,o);goal(c,n,won?c.club:o)}
+    const changed=xi.filter(info).map(n=>{const before=rating(n);let pts=won?.25:draw?0:-.25;pts+=log.filter(x=>x===n).length*.8;if(['Tor','Abwehr'].includes(info(n).pos)){if(!score.them)pts+=.4;if(score.them>=3)pts-=.4}if(c.start[n]===undefined)c.start[n]=before;develop(c,n,pts);CUR=c;const d=rating(n)-before;return d?`${n} ${d>0?'▲':'▼'} ${rating(n)}`:''}).filter(Boolean);
+    if(changed.length)note+='<br>Stärke: '+changed.join(', ');gain({xp:won?200:80,coins:won?40:15,rounds:1});
     if(c.cup){if(!won){note+=' Aus in der Champions League.';endSeason(c)}else if(c.cup.r===2){c.titles.push(`Champions League ${c.season+1}`);c.money+=60;note+=' Du gewinnst die Champions League!';endSeason(c)}else{c.cup.r++;c.cup.opp=cupOpp(c);note+=' Du bist weiter.'}}
     else{const add=(n,a,b)=>{const t=c.table[n];t.d+=a-b;t.p+=a>b?3:a===b?1:0};add(c.club,score.us,score.them);add(o,score.them,score.us);
-      const rest=mix(Object.keys(c.table).filter(n=>n!==c.club&&n!==o));for(let k=0;k+1<rest.length;k+=2){const d=clubPower(rest[k])-clubPower(rest[k+1]),a=goals(d),b=goals(-d);add(rest[k],a,b);add(rest[k+1],b,a)}
+      const rest=mix(Object.keys(c.table).filter(n=>n!==c.club&&n!==o));for(let k=0;k+1<rest.length;k+=2){const d=clubPower(rest[k])-clubPower(rest[k+1]),a=goals(d),b=goals(-d);add(rest[k],a,b);add(rest[k+1],b,a);for(let z=0;z<a;z++)goal(c,scorerOf(c,rest[k]),rest[k]);for(let z=0;z<b;z++)goal(c,scorerOf(c,rest[k+1]),rest[k+1])}
       c.day++;if(c.day>=c.fixtures.length){const rank=sorted(c).findIndex(x=>x[0]===c.club)+1;if(rank===1){c.titles.push(`${c.league} ${c.season+1}`);c.money+=40;note=`Meister! `}else note=`Saison beendet auf Platz ${rank}. `;
         if(rank<=4){c.cup={r:0};c.cup.opp=cupOpp(c);note+='Du spielst um die Champions League.'}else endSeason(c)}}
     saveCar(c);page('Abpfiff',`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><h2>${won?'Sieg!':draw?'Unentschieden':'Niederlage'}</h2><p style="text-align:center">+${money} Mio. € ${note}</p><button class="gold" id="on">Weiter</button>`);fx(won);$('#on').onclick=hub};

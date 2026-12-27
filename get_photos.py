@@ -1,17 +1,21 @@
-import json,time,urllib.request,urllib.parse,os
+import json,time,urllib.request,urllib.parse,urllib.error,os
 UA={'User-Agent':'Anstoss-App/1.0 (Fussball-Quiz, privat)'}
 def get(u):
-    for k in range(2):
-        try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20).read()
+    for k in range(6):
+        try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read()
+        except urllib.error.HTTPError as e:
+            if e.code==404 or k==5: raise
+            time.sleep(int(e.headers.get('Retry-After') or 0) or 3*(k+1))
         except Exception:
-            if k==4: raise
-            time.sleep(2*(k+1))
+            if k==5: raise
+            time.sleep(3*(k+1))
 players=json.load(open('players.json',encoding='utf-8')); out={}
 os.makedirs('app/src/main/assets/photos',exist_ok=True)
 for i in range(0,len(players),50):
     part=players[i:i+50]
-    q=urllib.parse.urlencode({'action':'query','format':'json','redirects':1,'prop':'pageimages','piprop':'thumbnail','pithumbsize':330,'pilimit':50,'titles':'|'.join(t for _,t in part)})
-    d=json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']
+    q=urllib.parse.urlencode({'action':'query','format':'json','redirects':1,'prop':'pageimages','piprop':'thumbnail','pilicense':'any','pithumbsize':330,'pilimit':50,'titles':'|'.join(t for _,t in part)})
+    try: d=json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']
+    except Exception as e: print('Block fehlt:',e); continue
     to={x['from']:x['to'] for x in d.get('normalized',[])+d.get('redirects',[])}
     pages={p['title']:p for p in d['pages'].values()}
     for n,(name,title) in enumerate(part):
@@ -22,7 +26,7 @@ for i in range(0,len(players),50):
             f='photos/%d.jpg'%(i+n); open('app/src/main/assets/'+f,'wb').write(get(src)); out[name]=f; time.sleep(0.3)
         except Exception as e: print('Fehler:',name,e)
 print(len(out),'Fotos')
-if len(out)<50: print('WARNUNG: weniger als 50 Fotos geladen; Build wird fortgesetzt')
+if len(out)<50: raise SystemExit('Zu wenige Fotos geladen')
 open('app/src/main/assets/photos.js','w',encoding='utf-8').write('window.PHOTOS='+json.dumps(out,ensure_ascii=False)+';')
 
 # Vereinswappen von Wikipedia (nur fuer private Nutzung); eigene Dateien in crests/ haben Vorrang
@@ -36,7 +40,8 @@ clubs=list(json.load(open('clubs.json',encoding='utf-8')).items()); crests={}
 for i in range(0,len(clubs),50):
     part=clubs[i:i+50]
     q=urllib.parse.urlencode({'action':'query','format':'json','redirects':1,'prop':'pageimages','piprop':'thumbnail','pilicense':'any','pithumbsize':120,'pilimit':50,'titles':'|'.join(t for _,t in part)})
-    d=json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']
+    try: d=json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']
+    except Exception as e: print('Block fehlt:',e); continue
     to={x['from']:x['to'] for x in d.get('normalized',[])+d.get('redirects',[])}
     pages={p['title']:p for p in d['pages'].values()}
     for name,title in part:
@@ -60,19 +65,17 @@ os.makedirs('app/src/main/assets/legends',exist_ok=True)
 own={os.path.splitext(os.path.basename(f))[0]:'legends/'+os.path.basename(f) for f in glob.glob('app/src/main/assets/legends/*.*')}
 for name,(a,b) in prime.items():
     if slug(name) in own: photos[name]=own[slug(name)]; continue
-    # Eine einzige breite Commons-Suche statt einer Anfrage pro Jahr.
-    # Die alte Jahres-Schleife konnte pro Legende dutzende Requests auslösen.
-    q=urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':'"%s" filetype:bitmap'%(name),'gsrnamespace':6,'gsrlimit':8,'prop':'imageinfo','iiprop':'url|size','iiurlwidth':500})
-    found=None
-    try:
-        res=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q)).get('query',{}).get('pages',{}).values()
-        last=slug(name.split()[-1])
-        for r in sorted(res,key=lambda r:r.get('index',99)):
-            info=(r.get('imageinfo') or [{}])[0]
-            title=slug(r.get('title',''))
-            if info.get('thumburl') and info.get('height',0)>=info.get('width',1)*0.75 and last in title:
-                found=(info['thumburl'],r.get('title','')); break
-    except Exception as e: print('Commons-Suche fehlgeschlagen:',name,e)
+    last=slug(name.split()[-1]); found=None
+    for year in sorted(range(a,b+1),key=lambda y:abs(y-(a+b)/2)):
+        q=urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':'intitle:"%s" intitle:%d filetype:bitmap'%(name,year),'gsrnamespace':6,'gsrlimit':5,'prop':'imageinfo','iiprop':'url|size','iiurlwidth':500})
+        try:
+            res=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q)).get('query',{}).get('pages',{}).values()
+            for r in sorted(res,key=lambda r:r.get('index',99)):
+                i=r['imageinfo'][0]
+                if last in slug(r['title']) and str(year) in r['title'] and i['height']>=i['width']*0.9: found=(i['thumburl'],r['title']); break
+        except Exception as e: print('Fehler:',name,e)
+        time.sleep(0.3)
+        if found: break
     if not found: print('kein Prime-Foto, nehme Standard:',name); continue
     try:
         f='legends/auto-'+slug(name)+'.jpg'; open('app/src/main/assets/'+f,'wb').write(get(found[0])); photos[name]=f; print('Prime:',name,'->',found[1])
