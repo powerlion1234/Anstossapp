@@ -8,6 +8,9 @@ jobs:
       - name: Kaderdaten abrufen
         run: python3 squad.py
         timeout-minutes: 5
+      - name: Spielerporträts laden
+        run: python3 download_player_photos.py
+        timeout-minutes: 6
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4

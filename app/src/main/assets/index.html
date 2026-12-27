@@ -8,7 +8,7 @@ button,input{font:inherit;color:var(--fg);background:var(--card);border:1px soli
 #back{padding:8px 14px}.ok{background:var(--ok)!important;border-color:#7ee2a8!important}.bad{background:var(--bad)!important}.mid{background:var(--mid)!important}.sel{outline:2px solid var(--acc)}
 .g{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.face-options,.odd-grid+.g{grid-template-columns:1fr}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr));align-items:center}.g4 button{padding:6px 2px;font-size:11px;overflow-wrap:anywhere}
 .row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:4px 0;font-size:11px;text-align:center}.row div{background:var(--card);border-radius:8px;padding:8px 2px;overflow-wrap:anywhere;display:grid;place-items:center}.row.head div{background:none;color:var(--mute);padding:2px}
-.ph{width:200px;height:240px;margin:10px auto 4px;overflow:hidden;border-radius:20px;background:linear-gradient(#232c47,#141a2b);display:grid;place-items:center;border:1px solid var(--line)}.ph.big{width:100%;max-width:320px;height:300px}.ph img,.av img,.fc img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}.ph b{font-size:52px;color:var(--mute)}
+.ph{width:184px;height:184px;margin:10px auto 4px;overflow:hidden;border-radius:20px;background:linear-gradient(#232c47,#141a2b);display:grid;place-items:center;border:1px solid var(--line)}.ph.big{width:184px;max-width:184px;height:184px;border-radius:50%;}.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 9%;transform:scale(1.16);transform-origin:50% 10%}.av img,.fc img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}.ph b{font-size:52px;color:var(--mute)}
 .av,.fc{display:grid;place-items:center;overflow:hidden;background:#232c47}.av{width:46px;height:46px;border-radius:50%;margin:0 auto 4px}.fc b,.av b{font-size:13px;color:var(--mute)}
 .cr{font-size:10px;color:var(--mute);text-align:center}.cr a{color:inherit}.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.msg{min-height:24px;text-align:center;font-weight:700;color:var(--acc);margin:10px 0}
 .l{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:12px 0}.l span{min-width:34px;text-align:center;padding:8px 4px;border-radius:8px;background:var(--card);font-weight:800}
@@ -778,22 +778,23 @@ function market(){const c=car();if(!c.offers||c.offerDay!==c.season+'-'+c.day){c
   app.querySelectorAll('[data-n2]').forEach(b=>b.onclick=()=>{const x=car(),n=b.dataset.n2;x.money-=price(n);x.squad.push(n);saveCar(x);fx(true);market()})}
 function tableView(){const c=car();page('Tabelle',sorted(c).map(([n,t],i)=>`<div class="rank${n===c.club?' mine':''}"><b>${i+1}</b>${logo(n)}<span>${n}</span><small>${t.d>0?'+':''}${t.d}</small><b>${t.p}</b></div>`).join(''))}
 // Spielsituationen: jede ist eine Frage
-function question(kind){const pool=pics().filter(p=>!p.legend&&!p.extra&&p.y),p=one(pool);
+const recentMatchPlayers=[];
+function question(kind){const pool=pics().filter(p=>!p.legend&&!p.extra&&p.y);const fresh=pool.filter(p=>!recentMatchPlayers.includes(p.n));const p=one(fresh.length?fresh:pool);recentMatchPlayers.push(p.n);if(recentMatchPlayers.length>12)recentMatchPlayers.shift();
   if(kind==='Elfmeter')return{text:'Wer ist das?',p,a:p.n,all:pool.filter(x=>x.pos===p.pos).map(x=>x.n)};
   if(kind==='Konter')return{text:`Wo spielt ${p.n}?`,p,a:p.club,all:[...new Set(pool.map(x=>x.club))]};
   if(kind==='Freistoß')return{text:`Für welches Land spielt ${p.n}?`,p,a:p.c,all:[...new Set(pool.map(x=>x.c))]};
   if(kind==='Ecke'){const q=one(pool.filter(x=>x.y!==p.y));return{text:'Wer ist älter?',a:p.y<q.y?p.n:q.n,all:[p.n,q.n],two:1}}
   return{text:`Auf welcher Position spielt ${p.n}?`,p,a:p.pos,all:['Tor','Abwehr','Mittelfeld','Sturm']}}
-function match(){const c=car(),o=opponent(c),diff=avg(best11(c.squad))-clubPower(o),xi=best11(c.squad).filter(n=>!n.startsWith('Nach'));
+function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=avg(best11(c.squad))-clubPower(o),xi=best11(c.squad).filter(n=>!n.startsWith('Nach'));
   const scenes=mix(['att','att','att','att','def','def','def','def']),score={us:0,them:0},log=[];let i=0;
   const head=m=>`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><div class="bar"><i style="width:${m/.9}%"></i></div><p class="m" style="text-align:center">${m}. Minute</p>`;
   const next=()=>{if(i===scenes.length)return finish();const attack=scenes[i]==='att',kind=attack?one(['Elfmeter','Konter','Freistoß','Ecke']):one(['Abwehr','Konter','Freistoß']),q=question(kind),minute=8+i*11,who=one(xi.length?xi:['Dein Team']);
-    const n=Math.min(L(2,4,5),q.all.length),opts=q.two?q.all:mix([q.a,...mix(q.all.filter(x=>x!==q.a)).slice(0,n-1)]);let left=L(15,11,8)+(diff>3?2:diff<-3?-2:0);
+    const n=Math.min(L(2,4,5),q.all.length),opts=q.two?q.all:mix([q.a,...mix(q.all.filter(x=>x!==q.a)).slice(0,n-1)]);let left=L(11,8,6)+(diff>3?1:diff<-3?-1:0);
     page(attack?kind:'Du verteidigst',`${head(minute)}<p class="scene ${attack?'att':'def'}">${attack?`${who} ${kind==='Elfmeter'?'legt sich den Ball zum Elfmeter hin':kind==='Ecke'?'schlägt die Ecke':kind==='Konter'?'startet den Konter':'steht am Freistoß'}.`:`${o} greift an. Halte dagegen!`}</p>${q.p?'<div class="ph big"></div>':''}<h2>${q.text}</h2><p class="clock">${left}</p><div class="answers">${opts.map(x=>`<button>${x}</button>`).join('')}</div>`);
     if(q.p)photo($('.ph'),q.p);const id=run,bs=[...app.querySelectorAll('.answers button')];
     const resolve=b=>{clearInterval(timer);bs.forEach(x=>{x.disabled=true;if(x.textContent===String(q.a))x.classList.add('ok')});const right=b&&b.textContent===String(q.a);if(b&&!right)b.classList.add('bad');
-      let text;if(attack){if(right&&Math.random()<Math.min(.9,.6+diff/50)){score.us++;text=`TOR! ${who} trifft.`}else text=right?'Knapp vorbei!':'Chance vertan.'}
-      else{if(Math.random()<(right?Math.max(.03,.1-diff/100):Math.min(.85,.6-diff/50))){score.them++;text=`Gegentor durch ${o}.`}else text='Abgewehrt!'}
+      let text;if(attack){if(right&&Math.random()<Math.max(.48,Math.min(.82,.64+diff/100))){score.us++;text=`TOR! ${who} trifft.`}else text=right?'Gute Lösung, aber der Abschluss geht knapp vorbei.':'Chance vertan – falsche Entscheidung.'}
+      else{if(right){text='Stark verteidigt – kein Gegentor.'}else if(Math.random()<Math.max(.12,Math.min(.72,.42-diff/100))){score.them++;text=`Gegentor durch ${o}.`}else text='Angriff abgewehrt – knapp gerettet.'}
       $('.clock').textContent=text;app.querySelector('.scoreboard b').textContent=`${score.us} : ${score.them}`;i++;setTimeout(()=>run===id&&next(),1500)};
     bs.forEach(b=>b.onclick=()=>resolve(b));timer=setInterval(()=>{if(run!==id)return clearInterval(timer);if(--left<=0)resolve(null);else $('.clock').textContent=left},1000)};
   const goals=d=>{let g=0;for(let k=0;k<5;k++)if(Math.random()<.24+d/150)g++;return g};
