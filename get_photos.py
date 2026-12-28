@@ -1,120 +1,237 @@
-import json,time,urllib.request,urllib.parse,urllib.error,os
-UA={'User-Agent':'Anstoss-App/1.0 (Fussball-Quiz, privat)'}
-def get(u):
-    for k in range(6):
-        try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read()
+#!/usr/bin/env python3
+"""Spielerfotos: Adressen gebuendelt suchen, parallel laden, pruefen, zwischenspeichern.
+Kein Foto wird geraten: jede Quelle muss den Namen und 'Fussballer' bestaetigen."""
+import concurrent.futures as cf,glob,hashlib,json,os,re,shutil,struct,sys,threading,time,unicodedata
+import urllib.parse,urllib.request,urllib.error
+A='app/src/main/assets/'
+BUDGET=float(os.environ.get('PHOTO_MINUTES','20'))*60
+MOCK=os.environ.get('PHOTO_MOCK','')  # nur fuer Tests: Basisadresse eines nachgestellten Servers
+UA='AnstossApp/2.0 (https://github.com/%s; privates Fussball-Quiz)'%os.environ.get('GITHUB_REPOSITORY','unbekannt/anstoss')
+START=time.time()
+def left(): return BUDGET-(time.time()-START)
+
+# ---- Netz: Takt je Server, kurze Wartezeiten, Sperre bei Dauerfehlern ----
+GAP={'upload.wikimedia.org':.12,'www.thesportsdb.com':2.1,'query.wikidata.org':1.0}
+nxt={};fails={};off=set();lock=threading.Lock();stats={'anfragen':0,'wiederholt':0}
+class Skip(Exception): pass
+def fetch(url,tries=3,timeout=12):
+    host=urllib.parse.urlsplit(url).netloc
+    real=MOCK+'/'+url.split('://',1)[1] if MOCK else url
+    for k in range(tries):
+        if host in off or left()<=0: raise Skip(host)
+        with lock:
+            t=max(time.time(),nxt.get(host,0)); nxt[host]=t+GAP.get(host,.2); stats['anfragen']+=1
+        time.sleep(max(0,t-time.time()))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(real,headers={'User-Agent':UA}),timeout=timeout) as r:
+                data=r.read(); fails[host]=0; return data
         except urllib.error.HTTPError as e:
-            if e.code==404 or k==5: raise
-            time.sleep(int(e.headers.get('Retry-After') or 0) or 3*(k+1))
+            if e.code not in (429,500,502,503,504): raise
+            wait=e.headers.get('Retry-After','')
+            wait=int(wait) if wait.isdigit() else 2**k
+            if wait>60: off.add(host); print('Quelle pausiert (Sperre %ss): %s'%(wait,host)); raise Skip(host)
+            with lock: nxt[host]=max(nxt.get(host,0),time.time()+wait)  # alle Threads bremsen
         except Exception:
-            if k==5: raise
-            time.sleep(3*(k+1))
-players=json.load(open('players.json',encoding='utf-8')); out={}
-import photos
-photos.main()
-# Vereinswappen von Wikipedia (nur fuer private Nutzung); eigene Dateien in crests/ haben Vorrang
-import glob, re, unicodedata
-def slug(c):
-    c=c.replace('ü','ue').replace('ö','oe').replace('ä','ae').replace('ß','ss')
-    c=''.join(x for x in unicodedata.normalize('NFD',c) if not unicodedata.combining(x)).lower()
-    return re.sub(r'[^a-z0-9]+','-',c).strip('-')
-os.makedirs('app/src/main/assets/crests',exist_ok=True)
-clubs=list(json.load(open('clubs.json',encoding='utf-8')).items()); crests={}
-for i in range(0,len(clubs),50):
-    part=clubs[i:i+50]
-    q=urllib.parse.urlencode({'action':'query','format':'json','redirects':1,'prop':'pageimages','piprop':'thumbnail','pilicense':'any','pithumbsize':120,'pilimit':50,'titles':'|'.join(t for _,t in part)})
-    try: d=json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']
-    except Exception as e: print('Block fehlt:',e); continue
+            wait=2**k
+        stats['wiederholt']+=1
+        if k<tries-1: time.sleep(min(wait,max(0,left())))
+    fails[host]=fails.get(host,0)+1
+    if fails[host]>=25: off.add(host); print('Quelle abgeschaltet (nur Fehler):',host)
+    raise IOError('nach %d Versuchen: %s'%(tries,url[:90]))
+def jget(base,**q): return json.loads(fetch(base+'?'+urllib.parse.urlencode(q),timeout=20))
+
+# ---- Pruefen ----
+def size_of(d):
+    """(Endung,Breite,Hoehe) oder None bei leeren, abgeschnittenen oder fremden Dateien"""
+    if len(d)<1500: return None
+    try:
+        if d[:8]==b'\x89PNG\r\n\x1a\n' and b'IEND' in d[-16:]:
+            w,h=struct.unpack('>II',d[16:24]); return ('png',w,h)
+        if d[:4]==b'RIFF' and d[8:12]==b'WEBP' and struct.unpack('<I',d[4:8])[0]+8<=len(d): return ('webp',999,999)
+        if d[:2]==b'\xff\xd8' and b'\xff\xd9' in d[-64:]:
+            i=2
+            while i<len(d)-9:
+                if d[i]!=0xff: i+=1; continue
+                m=d[i+1]
+                if m in (0xc0,0xc1,0xc2,0xc3): h,w=struct.unpack('>HH',d[i+5:i+9]); return ('jpg',w,h)
+                if m==0xff or m==1 or 0xd0<=m<=0xd9: i+=1 if m==0xff else 2; continue
+                i+=2+struct.unpack('>H',d[i+2:i+4])[0]
+    except Exception: return None
+def valid(path):
+    try: s=size_of(open(path,'rb').read())
+    except OSError: return False
+    return bool(s) and s[1]>=60 and s[2]>=60
+
+# ---- Namen ----
+def plain(s):
+    s=s.translate(str.maketrans({'ø':'o','Ø':'o','ł':'l','Ł':'l','đ':'d','Đ':'d','ı':'i','ß':'ss','æ':'ae','Æ':'ae','œ':'oe'}))
+    s=''.join(c for c in unicodedata.normalize('NFD',s) if not unicodedata.combining(c)).lower()
+    return ' '.join(re.sub(r'[^a-z0-9]+',' ',s).split())
+def clean(n): return re.sub(r'\s*\(.*\)$','',n)
+def same(a,b):
+    """gleiche Person laut Name: identisch, andere Reihenfolge oder Bindestriche"""
+    a,b=plain(clean(a)),plain(clean(b))
+    return bool(a) and (a==b or sorted(a.split())==sorted(b.split()) or a.replace(' ','')==b.replace(' ',''))
+FOOT=re.compile(r'football|soccer|fu(ß|ss)ball|futbol|fútbol|futebol|calciator|footballeur|calcio',re.I)
+
+# ---- Quellen: liefern {Name: Bildadresse} ----
+def chunks(l,n): return [l[i:i+n] for i in range(0,len(l),n)]
+def pages(lang,titles):
+    """Wikipedia: {angefragter Titel: (Bild, Beschreibung)}"""
+    d=jget('https://%s.wikipedia.org/w/api.php'%lang,action='query',format='json',redirects=1,prop='pageimages|description',piprop='thumbnail',pilicense='any',pithumbsize=330,pilimit=50,titles='|'.join(titles))['query']
     to={x['from']:x['to'] for x in d.get('normalized',[])+d.get('redirects',[])}
-    pages={p['title']:p for p in d['pages'].values()}
-    for name,title in part:
-        for _ in range(3): title=to.get(title,title)
-        src=pages.get(title,{}).get('thumbnail',{}).get('source')
-        if not src: print('kein Wappen:',name); continue
+    by={p['title']:p for p in d['pages'].values()}; out={}
+    for t in titles:
+        f=t
+        for _ in range(3): f=to.get(f,f)
+        p=by.get(f,{}); out[t]=(p.get('thumbnail',{}).get('source'),p.get('description',''))
+    return out
+def wiki(lang):
+    def run(missing):
+        def one(part):
+            res=pages(lang,[t.replace('_',' ') for _,t in part])
+            return {n:res[t.replace('_',' ')][0] for n,t in part if res[t.replace('_',' ')][0] and FOOT.search(res[t.replace('_',' ')][1])}
+        return pooled(one,chunks(missing,50))
+    return run
+def wikidata(missing):
+    def one(part):
+        names={t.replace('_',' '):n for n,t in part}
+        q='SELECT ?pt ?img WHERE { VALUES ?pt {%s} ?a schema:isPartOf <https://en.wikipedia.org/>; schema:name ?pt; schema:about ?p. ?p wdt:P18 ?img; wdt:P106 wd:Q937857. }'%' '.join(json.dumps(t,ensure_ascii=False)+'@en' for t in names)
+        rows=jget('https://query.wikidata.org/sparql',query=q,format='json')['results']['bindings']
+        return {names[r['pt']['value']]:r['img']['value'].replace('http:','https:')+'?width=330' for r in rows}
+    return pooled(one,chunks(missing,60))
+def wikisearch(missing):
+    """andere Schreibweise: Suche, aber nur Treffer mit gleichem Namen und Fussball-Beschreibung"""
+    def one(item):
+        n=item[0]
+        d=jget('https://en.wikipedia.org/w/api.php',action='query',format='json',generator='search',gsrsearch=clean(n)+' footballer',gsrlimit=6,prop='pageimages|description',piprop='thumbnail',pilicense='any',pithumbsize=330)
+        hits=[p for p in d.get('query',{}).get('pages',{}).values() if same(n,p['title']) and FOOT.search(p.get('description','')) and p.get('thumbnail')]
+        return {n:hits[0]['thumbnail']['source']} if len(hits)==1 else {}  # mehrdeutig: lieber keins
+    return pooled(one,missing)
+def apifootball(missing):
+    try: cache=json.load(open('cache/api.json',encoding='utf-8'))
+    except Exception: return {}
+    now=read_js('now.js','window.NOW=')
+    entries=[(c,p) for c,v in cache.get('squad',{}).items() for p in v['p']]
+    out={}
+    for n,_ in missing:
+        hit=[p[2] for c,p in entries if same(n,p[0]) and (n not in now or now[n]==c)]
+        if len(hit)==1 and hit[0]: out[n]=hit[0]
+    return out
+def sportsdb(missing):
+    end=time.time()+min(300,left()); out={}
+    for n,_ in missing:
+        if time.time()>end or 'www.thesportsdb.com' in off: break
         try:
-            f='crests/'+slug(name)+'.png'; open('app/src/main/assets/'+f,'wb').write(get(src)); crests[slug(name)]=f; time.sleep(0.3)
-        except Exception as e: print('Fehler:',name,e)
-for f in glob.glob('app/src/main/assets/crests/*.*'):
-    n,e=os.path.splitext(os.path.basename(f))
-    if e.lower() in ('.png','.jpg','.webp','.svg') and n not in crests: crests[n]='crests/'+os.path.basename(f)
-print(len(crests),'Wappen')
-open('app/src/main/assets/crests.js','w').write('window.CRESTS='+json.dumps(crests)+';')
+            d=jget('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php',p=clean(n))
+            hit=[p for p in d.get('player') or [] if p.get('strSport')=='Soccer' and same(n,p.get('strPlayer',''))]
+            if len(hit)==1 and (hit[0].get('strCutout') or hit[0].get('strThumb')): out[n]=hit[0].get('strCutout') or hit[0]['strThumb']
+        except Exception as e: errors[n]=str(e)
+    return out
+def commons_prime(missing,prime):
+    def one(item):
+        n=item[0]; a,b=prime[n]
+        d=jget('https://commons.wikimedia.org/w/api.php',action='query',format='json',generator='search',gsrsearch='intitle:"%s" filetype:bitmap'%n,gsrnamespace=6,gsrlimit=50,prop='imageinfo',iiprop='url|size',iiurlwidth=330)
+        best=None
+        for p in d.get('query',{}).get('pages',{}).values():
+            y=[int(v) for v in re.findall(r'\b(?:19|20)\d\d\b',p['title']) if a<=int(v)<=b]
+            i=p['imageinfo'][0]
+            # ganzer Name im Dateinamen, Jahr in der Prime, Hochformat (keine Gruppenbilder)
+            if y and plain(n) in plain(p['title']) and i['height']>=i['width']*1.1:
+                score=abs(y[0]-(a+b)/2)
+                if best is None or score<best[0]: best=(score,i['thumburl'])
+        return {n:best[1]} if best else {}
+    return pooled(one,[m for m in missing if m[0] in prime])
+errors={}
+def pooled(fn,items,workers=4):
+    out={}
+    with cf.ThreadPoolExecutor(workers) as ex:
+        fut={ex.submit(fn,i):i for i in items}
+        for f in cf.as_completed(fut):
+            try: out.update(f.result())
+            except Skip: pass
+            except Exception as e:
+                i=fut[f]; 
+                for n,_ in (i if isinstance(i,list) else [i]): errors[n]=str(e)
+    return out
 
-# Legenden: Foto aus der Prime (Wikimedia Commons). Eigene Bilder in assets/legends/ haben Vorrang.
-html=open('app/src/main/assets/index.html',encoding='utf-8').read()
-photos=json.loads(open('app/src/main/assets/photos.js',encoding='utf-8').read()[len('window.PHOTOS='):-1])
-prime=json.load(open('prime.json',encoding='utf-8'))
-os.makedirs('app/src/main/assets/legends',exist_ok=True)
-own={os.path.splitext(os.path.basename(f))[0]:'legends/'+os.path.basename(f) for f in glob.glob('app/src/main/assets/legends/*.*')}
-for name,(a,b) in prime.items():
-    if slug(name) in own: photos[name]=own[slug(name)]; continue
-    last=slug(name.split()[-1]); found=None
-    for year in sorted(range(a,b+1),key=lambda y:abs(y-(a+b)/2)):
-        q=urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':'intitle:"%s" intitle:%d filetype:bitmap'%(name,year),'gsrnamespace':6,'gsrlimit':5,'prop':'imageinfo','iiprop':'url|size','iiurlwidth':500})
-        try:
-            res=json.loads(get('https://commons.wikimedia.org/w/api.php?'+q)).get('query',{}).get('pages',{}).values()
-            for r in sorted(res,key=lambda r:r.get('index',99)):
-                i=r['imageinfo'][0]
-                if last in slug(r['title']) and str(year) in r['title'] and i['height']>=i['width']*0.9: found=(i['thumburl'],r['title']); break
-        except Exception as e: print('Fehler:',name,e)
-        time.sleep(0.3)
-        if found: break
-    if not found: print('kein Prime-Foto, nehme Standard:',name); continue
-    try:
-        f='legends/auto-'+slug(name)+'.jpg'; open('app/src/main/assets/'+f,'wb').write(get(found[0])); photos[name]=f; print('Prime:',name,'->',found[1])
-    except Exception as e: print('Fehler:',name,e)
-open('app/src/main/assets/photos.js','w',encoding='utf-8').write('window.PHOTOS='+json.dumps(photos,ensure_ascii=False)+';')
+# ---- Speicher ----
+def read_js(f,pre):
+    try: return json.loads(open(A+f,encoding='utf-8').read().strip().rstrip(';')[len(pre):])
+    except Exception: return {}
+def write(path,text):
+    with open(path+'.tmp','w',encoding='utf-8') as f: f.write(text)
+    os.replace(path+'.tmp',path)
+def download(name,url):
+    data=fetch(url); s=size_of(data)
+    if not s or s[1]<60 or s[2]<60: raise IOError('ungueltiges oder leeres Bild')
+    f='photos/%s.%s'%(hashlib.sha1(name.encode()).hexdigest()[:16],s[0])
+    with open(A+f+'.part','wb') as out: out.write(data)
+    os.replace(A+f+'.part',A+f); return f
 
-# Karrierestationen und Leihen aus Wikidata ergaenzen
-def key(c):
-    c=slug(c)
-    return '-'.join(w for w in c.split('-') if w not in ('fc','f','c','cf','sc','afc','ac','as','ss','ssc','rb','s','l','r'))
-titles=dict(json.load(open('clubs.json',encoding='utf-8')))
-known={}
-for n in json.load(open('clubnames.json',encoding='utf-8')):
-    known[key(n)]=n
-    if n in titles: known[key(titles[n])]=n
-careers={}
-for i in range(0,len(players),40):
-    values=' '.join(json.dumps(t.replace('_',' '),ensure_ascii=False)+'@en' for _,t in players[i:i+40])
-    query='SELECT ?pt ?ct WHERE { VALUES ?pt {%s} ?a schema:isPartOf <https://en.wikipedia.org/>; schema:name ?pt; schema:about ?p. ?p wdt:P54 ?c. ?b schema:about ?c; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?ct. }'%values
-    try:
-        rows=json.loads(get('https://query.wikidata.org/sparql?'+urllib.parse.urlencode({'query':query,'format':'json'})))['results']['bindings']
-    except Exception as e: print('Wikidata-Fehler:',e); continue
-    names={t.replace('_',' '):n for n,t in players[i:i+40]}
-    for r in rows:
-        club=known.get(key(r['ct']['value'])); name=names.get(r['pt']['value'])
-        if club and name: careers.setdefault(name,set()).add(club)
-    time.sleep(1)
-print('Karrieren ergaenzt fuer',len(careers),'Spieler')
-open('app/src/main/assets/careers.js','w',encoding='utf-8').write('window.CAREERS='+json.dumps({n:sorted(c) for n,c in careers.items()},ensure_ascii=False)+';')
-
-# Geburtsjahre fuer die neuen Spieler
-birth={}
-for i in range(0,len(players),60):
-    values=' '.join(json.dumps(t.replace('_',' '),ensure_ascii=False)+'@en' for _,t in players[i:i+60])
-    query='SELECT ?pt ?d WHERE { VALUES ?pt {%s} ?a schema:isPartOf <https://en.wikipedia.org/>; schema:name ?pt; schema:about ?p. ?p wdt:P569 ?d. }'%values
-    try:
-        names={t.replace('_',' '):n for n,t in players[i:i+60]}
-        for r in json.loads(get('https://query.wikidata.org/sparql?'+urllib.parse.urlencode({'query':query,'format':'json'})))['results']['bindings']:
-            if r['pt']['value'] in names: birth[names[r['pt']['value']]]=int(r['d']['value'][:4])
-    except Exception as e: print('Wikidata-Fehler:',e)
-    time.sleep(1)
-print(len(birth),'Geburtsjahre')
-open('app/src/main/assets/birth.js','w',encoding='utf-8').write('window.BIRTH='+json.dumps(birth,ensure_ascii=False)+';')
-
-# Fehlende Vereinslogos aus der Infobox des Vereinsartikels
-crests=json.loads(open('app/src/main/assets/crests.js',encoding='utf-8').read()[len('window.CRESTS='):-1])
-def api(p): return json.loads(get('https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode(dict(p,format='json',formatversion=2,redirects=1,action='query'))))['query']
-titles=dict(json.load(open('clubs.json',encoding='utf-8')))
-for name in json.load(open('clubnames.json',encoding='utf-8'))+[x['club'] for x in json.loads(open('app/src/main/assets/squad.js',encoding='utf-8').read()[len('window.SQUAD='):-1])]:
-    if slug(name) in crests: continue
-    try:
-        page=api({'prop':'revisions','rvprop':'content','rvslots':'main','rvsection':0,'titles':titles.get(name,name)})['pages'][0]
-        m=re.search(r'\|\s*(?:image|logo)\s*=\s*(?:\[\[)?(?:File:|Image:)?\s*([^|\n\]}]+\.(?:svg|png|jpg))',page['revisions'][0]['slots']['main']['content'],re.I)
-        if not m: continue
-        src=api({'prop':'imageinfo','iiprop':'url','iiurlwidth':120,'titles':'File:'+m.group(1).strip()})['pages'][0]['imageinfo'][0]['thumburl']
-        f='crests/'+slug(name)+'.png'; open('app/src/main/assets/'+f,'wb').write(get(src)); crests[slug(name)]=f; time.sleep(0.3)
-    except Exception as e: print('kein Logo:',name,e)
-print(len(crests),'Logos insgesamt')
-open('app/src/main/assets/crests.js','w',encoding='utf-8').write('window.CRESTS='+json.dumps(crests)+';')
+def main():
+    os.makedirs(A+'photos',exist_ok=True); os.makedirs('cache',exist_ok=True)
+    src='players_resolved.json' if os.path.exists('players_resolved.json') else 'players.json'
+    players=list({n:(n,t) for n,t in json.load(open(src,encoding='utf-8'))}.values())
+    try: prime=json.load(open('prime.json',encoding='utf-8'))
+    except Exception: prime={}
+    try: man=json.load(open('cache/photos.json',encoding='utf-8'))
+    except Exception: man={}
+    # nur gueltige und zum selben Artikel gehoerende Fotos behalten
+    man={n:v for n,v in man.items() if valid(A+v['file']) and v.get('title')==dict(players).get(n)}
+    cached=len(man); new={}
+    print('%d Spieler, %d Fotos schon vorhanden'%(len(players),cached))
+    def save(): write('cache/photos.json',json.dumps(man,ensure_ascii=False))
+    # eigene Fotos haben Vorrang
+    bynorm={plain(n):n for n,_ in players}
+    for f in glob.glob('eigene_fotos/*.*'):
+        n=bynorm.get(plain(os.path.splitext(os.path.basename(f))[0]))
+        if n and valid(f):
+            t='photos/own-'+hashlib.sha1(n.encode()).hexdigest()[:16]+os.path.splitext(f)[1].lower()
+            shutil.copy(f,A+t); man[n]={'file':t,'quelle':'eigenes','title':dict(players)[n]}
+        elif not f.endswith('.txt'): print('Eigenes Foto ignoriert (Name unbekannt oder defekt):',f)
+    sources=[('Commons Prime',lambda m:commons_prime(m,prime)),('Wikipedia en',wiki('en')),('Wikidata',wikidata),('API-Football',apifootball),
+      ('Wikipedia es',wiki('es')),('Wikipedia de',wiki('de')),('Wikipedia fr',wiki('fr')),('Wikipedia it',wiki('it')),('Wikipedia Suche',wikisearch),('TheSportsDB',sportsdb)]
+    for label,source in sources:
+        missing=[p for p in players if p[0] not in man]
+        if not missing or left()<=0: break
+        t=time.time()
+        try: urls=source(missing)
+        except Exception as e: print(label,'ausgefallen:',e); continue
+        # dasselbe Bild fuer mehrere Spieler ist ein Platzhalter oder falsch
+        count={}
+        for u in urls.values(): count[u]=count.get(u,0)+1
+        urls={n:u for n,u in urls.items() if count[u]==1}
+        got=0
+        with cf.ThreadPoolExecutor(6) as ex:
+            fut={ex.submit(download,n,u):(n,u) for n,u in urls.items()}
+            for f in cf.as_completed(fut):
+                n,u=fut[f]
+                try:
+                    man[n]={'file':f.result(),'quelle':label,'url':u,'title':dict(players)[n]}; new[n]=label; got+=1; errors.pop(n,None)
+                    if got%100==0: save()
+                except Skip: errors[n]='uebersprungen (Zeitbudget oder Sperre)'
+                except Exception as e: errors[n]=str(e)
+        save(); print('%-16s %4d neu  (%.0f s)'%(label,got,time.time()-t),flush=True)
+    # identische Dateien bei 3+ Spielern sind Platzhalter
+    seen={}
+    for n,v in man.items(): seen.setdefault(hashlib.sha1(open(A+v['file'],'rb').read()).hexdigest(),[]).append(n)
+    for names in seen.values():
+        if len(names)>=3:
+            for n in names: man.pop(n); new.pop(n,None); errors[n]='Platzhalterbild verworfen'
+    save()
+    have={p[0] for p in players}
+    write(A+'photos.js','window.PHOTOS='+json.dumps({n:v['file'] for n,v in man.items() if n in have},ensure_ascii=False)+';')
+    missing=[n for n,_ in players if n not in man]
+    rep=['# Fotobericht','',
+      '| | |','|---|---|','| Spieler | %d |'%len(players),'| mit Foto | %d (%.1f %%) |'%(len(players)-len(missing),100*(len(players)-len(missing))/max(1,len(players))),
+      '| bereits vorhanden | %d |'%cached,'| neu geladen | %d |'%len(new),'| ohne Foto | %d |'%len(missing),
+      '| Laufzeit | %.0f s |'%(time.time()-START),'| Anfragen / Wiederholungen | %d / %d |'%(stats['anfragen'],stats['wiederholt']),
+      '| abgeschaltete Quellen | %s |'%(', '.join(sorted(off)) or 'keine'),'','## Neu geladen','']
+    rep+=['- %s (%s)'%(n,q) for n,q in sorted(new.items())]+['','## Ohne Foto','']
+    rep+=['- %s%s'%(n,': '+errors[n] if n in errors else ': in keiner Quelle eindeutig gefunden') for n in missing]
+    write('foto_bericht.md','\n'.join(rep))
+    if os.environ.get('GITHUB_STEP_SUMMARY'): open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8').write('\n'.join(rep[:14]))
+    print('\n'.join(rep[4:12]))
+if __name__=='__main__':
+    main(); sys.exit(0)

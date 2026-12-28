@@ -1,4 +1,4 @@
-# Zweite Quelle (API-Football) und eigene Korrekturen. Laeuft nach get_photos.py
+# Zweite Quelle (API-Football) fuer Kader und eigene Korrekturen. Laeuft vor get_photos.py
 import csv,glob,json,os,re,shutil,time,unicodedata,urllib.parse,urllib.request
 A='app/src/main/assets/'
 KEY=os.environ.get('API_FOOTBALL_KEY','').strip()
@@ -25,7 +25,7 @@ def search_name(club,titles):
     return plain(s)
 def main():
     players=[n for n,_ in json.load(open('players.json',encoding='utf-8'))]
-    now=load('now.js','window.NOW=',{}); photos=load('photos.js','window.PHOTOS=',{}); squad=load('squad.js','window.SQUAD=',[])
+    now=load('now.js','window.NOW=',{}); squad=load('squad.js','window.SQUAD=',[])
     club={p['n']:p['club'] for p in squad}; club.update(now)
     os.makedirs(A+'photos',exist_ok=True); os.makedirs('cache',exist_ok=True)
     if KEY:
@@ -49,23 +49,12 @@ def main():
         json.dump(cache,open('cache/api.json','w',encoding='utf-8'),ensure_ascii=False)
         print('API-Football:',len(cache['squad']),'von',len(clubs),'Kadern,',used[0],'Anfragen heute')
         entries=[(c,*p) for c,v in cache['squad'].items() for p in v['p']]
-        added=0
         for n in players:
             hit=[e for e in entries if e[0]==club.get(n) and same(n,e[1])] or [e for e in entries if plain(n)==plain(e[1])]
             if len(hit)!=1: continue
             c,_,pid,url=hit[0]
             if n not in now and n in club: now[n]=c
             elif n in club and club[n]!=c: print('Quellen uneinig:',n,'Wikipedia',club[n],'| API',c)
-            if n not in photos and url:
-                f='photos/api-%s.img'%pid
-                try:
-                    if not os.path.exists(A+f):
-                        data=urllib.request.urlopen(url,timeout=30).read()
-                        if len(data)<1500: continue
-                        open(A+f,'wb').write(data)
-                    photos[n]=f; added+=1
-                except Exception as e: print('API-Foto:',n,e)
-        print('Neue Fotos aus API-Football:',added)
     else: print('Kein API_FOOTBALL_KEY gesetzt, API-Football wird uebersprungen')
     # Eigene Angaben haben immer Vorrang
     by={plain(n):n for n in players}
@@ -75,12 +64,5 @@ def main():
                 n=by.get(plain(row[0]))
                 if n: now[n]=row[1].strip()
                 else: print('Korrektur: Spieler unbekannt:',row[0])
-    for f in glob.glob('eigene_fotos/*.*'):
-        stem,ext=os.path.splitext(os.path.basename(f)); n=by.get(plain(stem.replace('-',' ').replace('_',' ')))
-        if ext.lower() in ('.jpg','.jpeg','.png','.webp'):
-            if n: t='photos/own-'+os.path.basename(f); shutil.copy(f,A+t); photos[n]=t
-            else: print('Eigenes Foto: Spieler unbekannt:',f)
     open(A+'now.js','w',encoding='utf-8').write('window.NOW='+json.dumps(now,ensure_ascii=False)+';')
-    open(A+'photos.js','w',encoding='utf-8').write('window.PHOTOS='+json.dumps(photos,ensure_ascii=False)+';')
-    print('Gesamt mit Foto:',len(photos),'von',len(players))
 if __name__=='__main__': main()

@@ -12,19 +12,30 @@ jobs:
           path: |
             app/src/main/assets/photos
             cache
-          key: fotos-${{ github.run_id }}
-          restore-keys: fotos-
-      - run: python3 get_photos.py
+          key: fotos-v2-${{ github.run_id }}
+          restore-keys: fotos-v2-
       - run: python3 extra.py
+        timeout-minutes: 15
+        continue-on-error: true
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      - run: python3 get_photos.py
+        timeout-minutes: 25
+        env:
+          PHOTO_MINUTES: "20"
       - uses: actions/cache/save@v4
         if: always()
         with:
           path: |
             app/src/main/assets/photos
             cache
-          key: fotos-${{ github.run_id }}
+          key: fotos-v2-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: foto-bericht, path: foto_bericht.md, if-no-files-found: ignore }
+      - run: python3 meta.py
+        timeout-minutes: 15
+        continue-on-error: true
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
