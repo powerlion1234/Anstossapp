@@ -11,7 +11,7 @@ START=time.time()
 def left(): return BUDGET-(time.time()-START)
 
 # ---- Netz: Takt je Server, kurze Wartezeiten, Sperre bei Dauerfehlern ----
-GAP={'upload.wikimedia.org':.25,'www.thesportsdb.com':2.1,'query.wikidata.org':1.0}
+GAP={'drop-api.ea.com':.5,'upload.wikimedia.org':.25,'www.thesportsdb.com':2.1,'query.wikidata.org':1.0}
 nxt={};fails={};off=set();lock=threading.Lock();stats={'anfragen':0,'wiederholt':0}
 slowed={}
 class Skip(Exception): pass
@@ -178,6 +178,39 @@ def commons(missing):
                 hits.append((max(re.findall(r'20\d\d',p['title']) or ['0']),i['thumburl']))
         return {n:max(hits)[1]} if hits else {}
     return pooled(one,missing)
+def easports(missing):
+    """EA-Sports-FC-Datenbank: Portraets (Kopf und Schultern), ohne Schluessel"""
+    items=[];offset=0;total=1
+    while offset<total and offset<25000 and left()>0:
+        try: d=json.loads(fetch('https://drop-api.ea.com/rating/ea-sports-fc?locale=en&limit=100&offset=%d'%offset,timeout=30))
+        except Exception as e: print('EA ab',offset,'abgebrochen:',e); break
+        part=d.get('items') or []
+        if not part: break
+        items+=part; total=d.get('totalItems',25000); offset+=100
+    index={}
+    for p in items:
+        if 'women' in str((p.get('gender') or {}).get('label','')).lower() or not p.get('avatarUrl'): continue
+        full=((p.get('firstName') or '')+' '+(p.get('lastName') or '')).strip()
+        for name in {p.get('commonName') or '',full}:
+            words=plain(name).split()
+            if words: index.setdefault(words[-1],[]).append((name,p))
+    club={x['n']:x['club'] for x in read_js('squad.js','window.SQUAD=') or []}
+    club.update(read_js('now.js','window.NOW='))
+    def key(c): return {w for w in plain(c or '').split() if len(w)>3 and w not in ('club','united','city','real','sporting')}
+    out={}
+    for n,_ in missing:
+        base=clean(n); words=plain(base).split()
+        if not words: continue
+        own=club.get(n) or (re.findall(r'\((.*)\)$',n) or [''])[0]
+        cand=index.get(words[-1],[])
+        hit={p['avatarUrl']:p for name,p in cand if same(base,name)}
+        inclub=lambda p:bool(key((p.get('team') or {}).get('label'))&key(own))
+        if len(hit)>1: hit={u:p for u,p in hit.items() if inclub(p)}
+        if not hit and len(words)>1:  # abweichender Vorname: nur im selben Verein
+            hit={p['avatarUrl']:p for name,p in cand if plain(name)[:1]==words[0][0] and inclub(p)}
+        if len(hit)==1: out[n]=next(iter(hit))
+    print('EA-Datenbank: %d Spieler gelesen, %d zugeordnet'%(len(items),len(out)),flush=True)
+    return out
 errors={}
 def pooled(fn,items,workers=4):
     out={}
@@ -233,7 +266,7 @@ def main():
             t='photos/own-'+hashlib.sha1(n.encode()).hexdigest()[:16]+os.path.splitext(f)[1].lower()
             shutil.copy(f,A+t); man[n]={'file':t,'quelle':'eigenes','title':dict(players)[n]}
         elif not f.endswith('.txt'): print('Eigenes Foto ignoriert (Name unbekannt oder defekt):',f)
-    sources=[('Commons Prime',lambda m:commons_prime(m,prime)),('Wikipedia en',wiki('en')),('Wikidata',wikidata),('API-Football',apifootball),
+    sources=[('Commons Prime',lambda m:commons_prime(m,prime)),('EA Sports FC',lambda m:easports([x for x in m if x[0] not in prime])),('Wikipedia en',wiki('en')),('Wikidata',wikidata),('API-Football',apifootball),
       ('Wikipedia es',wiki('es')),('Wikipedia de',wiki('de')),('Wikipedia fr',wiki('fr')),('Wikipedia it',wiki('it')),('Premier League',fpl('26')),('Premier League 25',fpl('25')),('Wikipedia Suche',wikisearch),('Commons',commons),('TheSportsDB',sportsdb)]
     for label,source in sources:
         missing=[p for p in players if p[0] not in man]
