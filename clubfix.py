@@ -8,8 +8,11 @@ def resolve(d,t):
     for _ in range(3): t=to.get(t,t)
     return t
 def current_club(text):
-    m=re.search(r'\|\s*currentclub\s*=[ \t]*(?:\{\{[^{}\n]*\}\}[ \t]*)?\[\[([^\]|#]+)',text)
-    return m.group(1).strip() if m else None
+    m=re.search(r'\|\s*currentclub[ \t]*=([^\n]*)',text)
+    if not m: return None
+    link=re.search(r'\[\[(?!File:|Image:)([^\]|#]+)',m.group(1))
+    if link: return link.group(1).strip()
+    return 'Vereinslos' if not re.sub(r'<!--.*?-->','',m.group(1)).strip(' |}') else None
 def infoboxes(titles):
     out={}
     for i in range(0,len(titles),40):
@@ -45,6 +48,12 @@ def main():
     for n,t in players:
         c=current_club(boxes.get(t,('',''))[1])
         if c: clubs[n]=c
+    listed={p['w'] for p in json.loads(open('app/src/main/assets/squad.js',encoding='utf-8').read().strip().rstrip(';')[len('window.SQUAD='):])}
+    clubs={n:c for n,c in clubs.items() if not (c=='Vereinslos' and dict(players)[n] in listed)}
+    # Pruefliste: Verein weder durch Kaderliste noch durch Infobox bestaetigt
+    open_=[n for n,t in players if n not in clubs and t not in listed]
+    open('daten_bericht.md','w',encoding='utf-8').write('# Verein unbestaetigt (%d von %d)\n\nBitte pruefen und in korrekturen.csv eintragen.\n\n'%(len(open_),len(players))+''.join('- %s\n'%n for n in open_))
+    print('Unbestaetigte Vereine:',len(open_),'(siehe daten_bericht.md)')
     # Vereinsnamen vereinheitlichen (Weiterleitungen)
     names=sorted(set(clubs.values())); canon={}
     for i in range(0,len(names),50):

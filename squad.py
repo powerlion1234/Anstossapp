@@ -1,12 +1,17 @@
 # Holt alle Kader der Top-5-Ligen 2026/27 von Wikipedia (laeuft vor get_photos.py)
-import json,re,time,urllib.request,urllib.parse
-UA={'User-Agent':'Anstoss-App/1.0 (privates Fussball-Quiz)'}
+import os,json,re,time,urllib.request,urllib.parse
+UA={'User-Agent':'AnstossApp/2.0 (https://github.com/%s; privates Quiz)'%os.environ.get('GITHUB_REPOSITORY','unbekannt/anstoss')}
+_last=[0.0]
 def get(u):
-    for k in range(2):
-        try: return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=20).read())
+    """Liefert immer ein Ergebnis oder wirft einen Fehler, nie None. Bei Drosselung wird gewartet."""
+    for k in range(6):
+        time.sleep(max(0,_last[0]+1.0-time.time())); _last[0]=time.time()
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30).read())
         except Exception as e:
-            if k==4: raise
-            time.sleep(2*(k+1))
+            code=getattr(e,'code',None)
+            if k==5 or code in (400,401,403,404): raise
+            h=getattr(e,'headers',None); w=h.get('Retry-After','') if h else ''
+            time.sleep(min(int(w),90) if w.isdigit() else 5*(k+1))
 LEAGUES={'Premier League':'2026–27 Premier League','La Liga':'2026–27 La Liga','Bundesliga':'2026–27 Bundesliga','Serie A':'2026–27 Serie A','Ligue 1':'2026–27 Ligue 1'}
 NAT=dict(x.split(':') for x in 'GER:Deutschland,ENG:England,ESP:Spanien,FRA:Frankreich,ITA:Italien,BRA:Brasilien,ARG:Argentinien,POR:Portugal,NED:Niederlande,BEL:Belgien,CRO:Kroatien,SUI:Schweiz,AUT:Österreich,POL:Polen,DEN:Dänemark,SWE:Schweden,NOR:Norwegen,URU:Uruguay,COL:Kolumbien,MAR:Marokko,SEN:Senegal,NGA:Nigeria,GHA:Ghana,CIV:Elfenbeinküste,CMR:Kamerun,ALG:Algerien,EGY:Ägypten,TUN:Tunesien,MLI:Mali,GUI:Guinea,USA:USA,CAN:Kanada,MEX:Mexiko,ECU:Ecuador,PAR:Paraguay,CHI:Chile,PER:Peru,VEN:Venezuela,JPN:Japan,KOR:Südkorea,AUS:Australien,NZL:Neuseeland,SCO:Schottland,WAL:Wales,NIR:Nordirland,IRL:Irland,ISL:Island,FIN:Finnland,CZE:Tschechien,SVK:Slowakei,SVN:Slowenien,SRB:Serbien,BIH:Bosnien und Herzegowina,MNE:Montenegro,MKD:Nordmazedonien,ALB:Albanien,KVX:Kosovo,KOS:Kosovo,GRE:Griechenland,TUR:Türkei,UKR:Ukraine,RUS:Russland,GEO:Georgien,ARM:Armenien,HUN:Ungarn,ROU:Rumänien,BUL:Bulgarien,ISR:Israel,IRN:Iran,UZB:Usbekistan,COD:DR Kongo,CGO:Kongo,GAB:Gabun,BFA:Burkina Faso,ZIM:Simbabwe,RSA:Südafrika,ANG:Angola,MOZ:Mosambik,CPV:Kap Verde,GAM:Gambia,GNB:Guinea-Bissau,JAM:Jamaika,CUW:Curaçao,SUR:Suriname,HAI:Haiti,DOM:Dominikanische Republik,CRC:Costa Rica,PAN:Panama,HON:Honduras,LUX:Luxemburg,EST:Estland,LVA:Lettland,LTU:Litauen,BLR:Belarus,CYP:Zypern,KSA:Saudi-Arabien,CHN:China,IDN:Indonesien,PHI:Philippinen,ZAM:Sambia,TOG:Togo,BEN:Benin,EQG:Äquatorialguinea,MTN:Mauretanien,COM:Komoren,MAD:Madagaskar,LBY:Libyen,SLE:Sierra Leone,CTA:Zentralafrikanische Republik'.split(','))
 # Laenderschreibweisen in Vorlagen (Name statt Kuerzel)

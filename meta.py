@@ -11,21 +11,7 @@ def slug(c):
     c=''.join(x for x in unicodedata.normalize('NFD',c) if not unicodedata.combining(x)).lower()
     return re.sub(r'[^a-z0-9]+','-',c).strip('-')
 os.makedirs('app/src/main/assets/crests',exist_ok=True)
-clubs=list(json.load(open('clubs.json',encoding='utf-8')).items()); crests={}
-for i in range(0,len(clubs),50):
-    part=clubs[i:i+50]
-    q=urllib.parse.urlencode({'action':'query','format':'json','redirects':1,'prop':'pageimages','piprop':'thumbnail','pilicense':'any','pithumbsize':120,'pilimit':50,'titles':'|'.join(t for _,t in part)})
-    try: d=json.loads(get('https://en.wikipedia.org/w/api.php?'+q))['query']
-    except Exception as e: print('Block fehlt:',e); continue
-    to={x['from']:x['to'] for x in d.get('normalized',[])+d.get('redirects',[])}
-    pages={p['title']:p for p in d['pages'].values()}
-    for name,title in part:
-        for _ in range(3): title=to.get(title,title)
-        src=pages.get(title,{}).get('thumbnail',{}).get('source')
-        if not src: print('kein Wappen:',name); continue
-        try:
-            f='crests/'+slug(name)+'.png'; open('app/src/main/assets/'+f,'wb').write(get(src)); crests[slug(name)]=f; time.sleep(0.3)
-        except Exception as e: print('Fehler:',name,e)
+crests={}
 for f in glob.glob('app/src/main/assets/crests/*.*'):
     n,e=os.path.splitext(os.path.basename(f))
     if e.lower() in ('.png','.jpg','.webp','.svg') and n not in crests: crests[n]='crests/'+os.path.basename(f)
@@ -74,7 +60,7 @@ open('app/src/main/assets/birth.js','w',encoding='utf-8').write('window.BIRTH='+
 crests=json.loads(open('app/src/main/assets/crests.js',encoding='utf-8').read().strip().rstrip(';')[len('window.CRESTS='):])
 def api(p): return json.loads(get('https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode(dict(p,format='json',formatversion=2,redirects=1,action='query'))))['query']
 titles=dict(json.load(open('clubs.json',encoding='utf-8')))
-for name in json.load(open('clubnames.json',encoding='utf-8'))+[x['club'] for x in json.loads(open('app/src/main/assets/squad.js',encoding='utf-8').read().strip().rstrip(';')[len('window.SQUAD='):])]:
+for name in list(titles)+json.load(open('clubnames.json',encoding='utf-8'))+[x['club'] for x in json.loads(open('app/src/main/assets/squad.js',encoding='utf-8').read().strip().rstrip(';')[len('window.SQUAD='):])]:
     if slug(name) in crests: continue
     try:
         page=api({'prop':'revisions','rvprop':'content','rvslots':'main','rvsection':0,'titles':titles.get(name,name)})['pages'][0]

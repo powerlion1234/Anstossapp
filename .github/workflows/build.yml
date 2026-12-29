@@ -23,6 +23,9 @@ jobs:
         timeout-minutes: 25
         env:
           PHOTO_MINUTES: "20"
+      - run: pip install opencv-python-headless==4.10.0.84 && python3 faces.py
+        timeout-minutes: 10
+        continue-on-error: true
       - uses: actions/cache/save@v4
         if: always()
         with:
@@ -32,7 +35,12 @@ jobs:
           key: fotos-v2-${{ github.run_id }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: foto-bericht, path: foto_bericht.md, if-no-files-found: ignore }
+        with:
+          name: foto-bericht
+          path: |
+            foto_bericht.md
+            daten_bericht.md
+          if-no-files-found: ignore
       - run: python3 meta.py
         timeout-minutes: 15
         continue-on-error: true

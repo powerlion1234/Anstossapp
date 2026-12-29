@@ -11,10 +11,11 @@ START=time.time()
 def left(): return BUDGET-(time.time()-START)
 
 # ---- Netz: Takt je Server, kurze Wartezeiten, Sperre bei Dauerfehlern ----
-GAP={'upload.wikimedia.org':.12,'www.thesportsdb.com':2.1,'query.wikidata.org':1.0}
+GAP={'upload.wikimedia.org':.25,'www.thesportsdb.com':2.1,'query.wikidata.org':1.0}
 nxt={};fails={};off=set();lock=threading.Lock();stats={'anfragen':0,'wiederholt':0}
+slowed={}
 class Skip(Exception): pass
-def fetch(url,tries=3,timeout=12):
+def fetch(url,tries=6,timeout=12):
     host=urllib.parse.urlsplit(url).netloc
     real=MOCK+'/'+url.split('://',1)[1] if MOCK else url
     for k in range(tries):
@@ -28,16 +29,25 @@ def fetch(url,tries=3,timeout=12):
         except urllib.error.HTTPError as e:
             if e.code not in (429,500,502,503,504): raise
             wait=e.headers.get('Retry-After','')
-            wait=int(wait) if wait.isdigit() else 2**k
-            if wait>60: off.add(host); print('Quelle pausiert (Sperre %ss): %s'%(wait,host)); raise Skip(host)
-            with lock: nxt[host]=max(nxt.get(host,0),time.time()+wait)  # alle Threads bremsen
+            wait=int(wait) if wait.isdigit() else 3*(k+1)
+            with lock:
+                # Drosselung: fuer alle Threads pausieren und den Takt verlangsamen
+                if e.code==429 and time.time()>slowed.get(host,0):
+                    GAP[host]=min(GAP.get(host,.2)*1.5,2.0); slowed[host]=time.time()+10
+                    print('Gedrosselt: %s, neuer Abstand %.2f s'%(host,GAP[host]),flush=True)
+                wait=min(wait,90); nxt[host]=max(nxt.get(host,0),time.time()+wait)
+            if e.code==429:
+                stats['wiederholt']+=1
+                if k<tries-1: continue
+                raise IOError('gedrosselt (429), naechster Build versucht es erneut')
         except Exception:
             wait=2**k
         stats['wiederholt']+=1
+        if k>=2: break
         if k<tries-1: time.sleep(min(wait,max(0,left())))
     fails[host]=fails.get(host,0)+1
     if fails[host]>=25: off.add(host); print('Quelle abgeschaltet (nur Fehler):',host)
-    raise IOError('nach %d Versuchen: %s'%(tries,url[:90]))
+    raise IOError('nach 3 Versuchen: %s'%url[:90])
 def jget(base,**q): return json.loads(fetch(base+'?'+urllib.parse.urlencode(q),timeout=20))
 
 # ---- Pruefen ----
@@ -111,12 +121,15 @@ def wikisearch(missing):
 def apifootball(missing):
     try: cache=json.load(open('cache/api.json',encoding='utf-8'))
     except Exception: return {}
-    now=read_js('now.js','window.NOW=')
-    entries=[(c,p) for c,v in cache.get('squad',{}).items() for p in v['p']]
+    club={p['n']:p['club'] for p in read_js('squad.js','window.SQUAD=') or []}
+    club.update(read_js('now.js','window.NOW='))
     out={}
     for n,_ in missing:
-        hit=[p[2] for c,p in entries if same(n,p[0]) and (n not in now or now[n]==c)]
-        if len(hit)==1 and hit[0]: out[n]=hit[0]
+        base=clean(n); own=club.get(n) or (re.findall(r'\((.*)\)$',n) or [None])[0]
+        team=[p for p in cache.get('squad',{}).get(own,{}).get('p',[])]
+        a=plain(base).split()
+        hit=[p for p in team if same(base,p[0])] or [p for p in team if len(a)>1 and len(plain(p[0]).split())>1 and plain(p[0]).split()[-1]==a[-1] and plain(p[0])[0]==a[0][0]]
+        if len(hit)==1 and hit[0][2]: out[n]=hit[0][2]
     return out
 def sportsdb(missing):
     end=time.time()+min(300,left()); out={}
@@ -142,6 +155,29 @@ def commons_prime(missing,prime):
                 if best is None or score<best[0]: best=(score,i['thumburl'])
         return {n:best[1]} if best else {}
     return pooled(one,[m for m in missing if m[0] in prime])
+def fpl(season):
+    """offizielle Spielerbilder der Premier League (Fantasy-Daten)"""
+    def run(missing):
+        el=json.loads(fetch('https://fantasy.premierleague.com/api/bootstrap-static/',timeout=30))['elements']
+        out={}
+        for n,_ in missing:
+            hit=[e for e in el if same(n,e['first_name']+' '+e['second_name']) or (' ' in clean(n) and same(n,e['web_name']))]
+            if len(hit)==1: out[n]='https://resources.premierleague.com/premierleague%s/photos/players/110x140/%s.png'%(season,hit[0]['code'])
+        return out
+    return run
+def commons(missing):
+    """freie Bilder: ganzer Name im Dateinamen und Fussball in den Kategorien"""
+    def one(item):
+        n=item[0]; name=plain(clean(n))
+        if ' ' not in name: return {}
+        d=jget('https://commons.wikimedia.org/w/api.php',action='query',format='json',generator='search',gsrsearch='intitle:"%s" filetype:bitmap'%clean(n),gsrnamespace=6,gsrlimit=10,prop='imageinfo',iiprop='url|size|extmetadata',iiurlwidth=330)
+        hits=[]
+        for p in d.get('query',{}).get('pages',{}).values():
+            i=p['imageinfo'][0]; cat=i.get('extmetadata',{}).get('Categories',{}).get('value','')
+            if name in plain(p['title']) and FOOT.search(cat) and i['height']>=i['width']:
+                hits.append((max(re.findall(r'20\d\d',p['title']) or ['0']),i['thumburl']))
+        return {n:max(hits)[1]} if hits else {}
+    return pooled(one,missing)
 errors={}
 def pooled(fn,items,workers=4):
     out={}
@@ -179,7 +215,14 @@ def main():
     except Exception: man={}
     # nur gueltige und zum selben Artikel gehoerende Fotos behalten
     man={n:v for n,v in man.items() if valid(A+v['file']) and v.get('title')==dict(players).get(n)}
-    cached=len(man); new={}
+    # "Name (Verein)" ist doppelt, wenn "Name" schon bei diesem Verein steht
+    now=read_js('now.js','window.NOW='); names={n for n,_ in players}
+    def double(n):
+        m=re.match(r'(.*) \((.*)\)$',n)
+        return bool(m) and m.group(1) in names and now.get(m.group(1))==m.group(2)
+    dup=[n for n,_ in players if double(n)]; players=[p for p in players if p[0] not in dup]
+    if dup: print('Doppelte Eintraege uebersprungen:',len(dup))
+    cached=len(man); new={}; pending={}
     print('%d Spieler, %d Fotos schon vorhanden'%(len(players),cached))
     def save(): write('cache/photos.json',json.dumps(man,ensure_ascii=False))
     # eigene Fotos haben Vorrang
@@ -191,7 +234,7 @@ def main():
             shutil.copy(f,A+t); man[n]={'file':t,'quelle':'eigenes','title':dict(players)[n]}
         elif not f.endswith('.txt'): print('Eigenes Foto ignoriert (Name unbekannt oder defekt):',f)
     sources=[('Commons Prime',lambda m:commons_prime(m,prime)),('Wikipedia en',wiki('en')),('Wikidata',wikidata),('API-Football',apifootball),
-      ('Wikipedia es',wiki('es')),('Wikipedia de',wiki('de')),('Wikipedia fr',wiki('fr')),('Wikipedia it',wiki('it')),('Wikipedia Suche',wikisearch),('TheSportsDB',sportsdb)]
+      ('Wikipedia es',wiki('es')),('Wikipedia de',wiki('de')),('Wikipedia fr',wiki('fr')),('Wikipedia it',wiki('it')),('Premier League',fpl('26')),('Premier League 25',fpl('25')),('Wikipedia Suche',wikisearch),('Commons',commons),('TheSportsDB',sportsdb)]
     for label,source in sources:
         missing=[p for p in players if p[0] not in man]
         if not missing or left()<=0: break
@@ -203,7 +246,7 @@ def main():
         for u in urls.values(): count[u]=count.get(u,0)+1
         urls={n:u for n,u in urls.items() if count[u]==1}
         got=0
-        with cf.ThreadPoolExecutor(6) as ex:
+        with cf.ThreadPoolExecutor(3) as ex:
             fut={ex.submit(download,n,u):(n,u) for n,u in urls.items()}
             for f in cf.as_completed(fut):
                 n,u=fut[f]
@@ -211,8 +254,18 @@ def main():
                     man[n]={'file':f.result(),'quelle':label,'url':u,'title':dict(players)[n]}; new[n]=label; got+=1; errors.pop(n,None)
                     if got%100==0: save()
                 except Skip: errors[n]='uebersprungen (Zeitbudget oder Sperre)'
-                except Exception as e: errors[n]=str(e)
+                except Exception as e:
+                    errors[n]=str(e)
+                    if '429' in str(e): pending[n]=(u,label)
         save(); print('%-16s %4d neu  (%.0f s)'%(label,got,time.time()-t),flush=True)
+    retry={n:u for n,u in pending.items() if n not in man}
+    if retry and left()>0:
+        print('Zweiter Durchgang:',len(retry),'Downloads',flush=True); time.sleep(min(30,left()))
+        for n,(u,label) in retry.items():
+            try: man[n]={'file':download(n,u),'quelle':label,'url':u,'title':dict(players)[n]}; new[n]=label; errors.pop(n,None)
+            except Skip: break
+            except Exception as e: errors[n]=str(e)
+        save()
     # identische Dateien bei 3+ Spielern sind Platzhalter
     seen={}
     for n,v in man.items(): seen.setdefault(hashlib.sha1(open(A+v['file'],'rb').read()).hexdigest(),[]).append(n)
