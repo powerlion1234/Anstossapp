@@ -133,13 +133,17 @@ def apifootball(missing):
     return out
 def sportsdb(missing):
     end=time.time()+min(300,left()); out={}
-    for n,_ in missing:
+    try: tried=json.load(open('cache/sportsdb.json',encoding='utf-8'))
+    except Exception: tried={}
+    for n,_ in sorted(missing,key=lambda x:tried.get(x[0],0)):
         if time.time()>end or 'www.thesportsdb.com' in off: break
         try:
             d=jget('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php',p=clean(n))
+            tried[n]=int(time.time())
             hit=[p for p in d.get('player') or [] if p.get('strSport')=='Soccer' and same(n,p.get('strPlayer',''))]
             if len(hit)==1 and (hit[0].get('strCutout') or hit[0].get('strThumb')): out[n]=hit[0].get('strCutout') or hit[0]['strThumb']
-        except Exception as e: errors[n]=str(e)
+        except Exception as e: errors[n]='TheSportsDB Suche: '+str(e)
+    write('cache/sportsdb.json',json.dumps(tried,ensure_ascii=False))
     return out
 def commons_prime(missing,prime):
     def one(item):
@@ -208,6 +212,11 @@ def easports(missing):
         if len(hit)>1: hit={u:p for u,p in hit.items() if inclub(p)}
         if not hit and len(words)>1:  # abweichender Vorname: nur im selben Verein
             hit={p['avatarUrl']:p for name,p in cand if plain(name)[:1]==words[0][0] and inclub(p)}
+        if not hit:
+            w=set(words)
+            for name,p in (x for l in index.values() for x in l):
+                e=set(plain(name).split())
+                if inclub(p) and e and (w<=e or (len(e)>1 and e<=w)): hit[p['avatarUrl']]=p
         if len(hit)==1: out[n]=next(iter(hit))
     print('EA-Datenbank: %d Spieler gelesen, %d zugeordnet'%(len(items),len(out)),flush=True)
     return out
@@ -288,7 +297,7 @@ def main():
                     if got%100==0: save()
                 except Skip: errors[n]='uebersprungen (Zeitbudget oder Sperre)'
                 except Exception as e:
-                    errors[n]=str(e)
+                    errors[n]='%s (%s): %s'%(label,urllib.parse.urlsplit(u).netloc,e)
                     if '429' in str(e): pending[n]=(u,label)
         save(); print('%-16s %4d neu  (%.0f s)'%(label,got,time.time()-t),flush=True)
     retry={n:u for n,u in pending.items() if n not in man}
