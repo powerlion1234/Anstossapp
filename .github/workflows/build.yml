@@ -20,11 +20,11 @@ jobs:
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
       - run: python3 get_photos.py
-        timeout-minutes: 25
+        timeout-minutes: 110
         env:
-          PHOTO_MINUTES: "20"
+          PHOTO_MINUTES: '90'
       - run: pip install opencv-python-headless==4.10.0.84 && python3 faces.py
-        timeout-minutes: 10
+        timeout-minutes: 20
         continue-on-error: true
       - uses: actions/cache/save@v4
         if: always()

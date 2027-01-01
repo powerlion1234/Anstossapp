@@ -13,18 +13,32 @@ def current_club(text):
     link=re.search(r'\[\[(?!File:|Image:)([^\]|#]+)',m.group(1))
     if link: return link.group(1).strip()
     return 'Vereinslos' if not re.sub(r'<!--.*?-->','',m.group(1)).strip(' |}') else None
+def block(part):
+    """holt alle Teilantworten (continue); None bei Fehler"""
+    p=dict(prop='revisions',rvprop='content',rvslots='main',rvsection=0,titles='|'.join(t.replace('_',' ') for t in part),action='query',format='json',formatversion=2,redirects=1)
+    maps={'normalized':[],'redirects':[]}; pages={}; more={}
+    try:
+        for _ in range(30):
+            r=get(API+urllib.parse.urlencode(dict(p,**more))); q=r['query']
+            for k in maps: maps[k]+=q.get(k,[])
+            for x in q['pages']: pages.setdefault(x['title'],{}).update(x)
+            more=r.get('continue')
+            if not more: break
+    except Exception as e: print('Block fehlt:',e); return None
+    out={}
+    for t in part:
+        final=resolve(maps,t.replace('_',' ')); x=pages.get(final,{})
+        out[t]=(final,x['revisions'][0]['slots']['main']['content'] if 'revisions' in x else '')
+    return out
 def infoboxes(titles):
     out={}
-    for i in range(0,len(titles),40):
-        part=titles[i:i+40]
-        try: d=query(prop='revisions',rvprop='content',rvslots='main',rvsection=0,titles='|'.join(t.replace('_',' ') for t in part))
-        except Exception as e: print('Block fehlt:',e); continue
-        pages={p['title']:p for p in d['pages']}
-        for t in part:
-            final=resolve(d,t.replace('_',' ')); p=pages.get(final,{})
-            text=p['revisions'][0]['slots']['main']['content'] if 'revisions' in p else ''
-            out[t]=(final,text)
-        time.sleep(0.5)
+    for size,pause in ((20,0),(10,30)):  # zweiter Durchgang fuer alles Fehlende
+        todo=[t for t in titles if not out.get(t,('',''))[1]]
+        if not todo: break
+        time.sleep(pause)
+        for i in range(0,len(todo),size):
+            out.update(block(todo[i:i+size]) or {}); time.sleep(1)
+        print('Infoboxen gelesen:',sum(1 for v in out.values() if v[1]),'von',len(titles))
     return out
 def main():
     players=json.load(open('players.json',encoding='utf-8'))
@@ -54,6 +68,10 @@ def main():
     open_=[n for n,t in players if n not in clubs and t not in listed]
     open('daten_bericht.md','w',encoding='utf-8').write('# Verein unbestaetigt (%d von %d)\n\nBitte pruefen und in korrekturen.csv eintragen.\n\n'%(len(open_),len(players))+''.join('- %s\n'%n for n in open_))
     print('Unbestaetigte Vereine:',len(open_),'(siehe daten_bericht.md)')
+    # Frauen entfernen (laut Wikipedia-Einleitung)
+    women={n for n,t in players if re.search(r"women'?s (association )?(foot|soccer)|female (foot|soccer)",boxes.get(t,('',''))[1],re.I)}
+    if women: print('Frauen entfernt:',', '.join(sorted(women)))
+    gone={t for n,t in players if n in women}; players=[p for p in players if p[0] not in women]
     # Vereinsnamen vereinheitlichen (Weiterleitungen)
     names=sorted(set(clubs.values())); canon={}
     for i in range(0,len(names),50):
@@ -70,6 +88,7 @@ def main():
     sq='app/src/main/assets/squad.js'
     squad=json.loads(open(sq,encoding='utf-8').read().strip().rstrip(';')[len('window.SQUAD='):])
     back={v:k for k,v in final.items() if v!=k}
+    squad=[p for p in squad if p['w'] not in gone]
     for p in squad: p['w']=back.get(p['w'],p['w'])
     open(sq,'w',encoding='utf-8').write('window.SQUAD='+json.dumps(squad,ensure_ascii=False)+';')
 if __name__=='__main__': main()

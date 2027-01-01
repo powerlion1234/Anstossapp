@@ -4,7 +4,7 @@ Kein Foto wird geraten: jede Quelle muss den Namen und 'Fussballer' bestaetigen.
 import concurrent.futures as cf,glob,hashlib,json,os,re,shutil,struct,sys,threading,time,unicodedata
 import urllib.parse,urllib.request,urllib.error
 A='app/src/main/assets/'
-BUDGET=float(os.environ.get('PHOTO_MINUTES','20'))*60
+BUDGET=float(os.environ.get('PHOTO_MINUTES','90'))*60
 MOCK=os.environ.get('PHOTO_MOCK','')  # nur fuer Tests: Basisadresse eines nachgestellten Servers
 UA='AnstossApp/2.0 (https://github.com/%s; privates Fussball-Quiz)'%os.environ.get('GITHUB_REPOSITORY','unbekannt/anstoss')
 START=time.time()
@@ -82,7 +82,7 @@ def same(a,b):
     """gleiche Person laut Name: identisch, andere Reihenfolge oder Bindestriche"""
     a,b=plain(clean(a)),plain(clean(b))
     return bool(a) and (a==b or sorted(a.split())==sorted(b.split()) or a.replace(' ','')==b.replace(' ',''))
-FOOT=re.compile(r'football|soccer|fu(ß|ss)ball|futbol|fútbol|futebol|calciator|footballeur|calcio',re.I)
+FOOT=re.compile(r'^(?!.*(women|female|frauen|femenin|féminin|femminile|vrouw)).*(?:'+r'football|soccer|fu(ß|ss)ball|futbol|fútbol|futebol|calciator|footballeur|calcio|voetbal|futbolcu|piłkar|fodbold|fotbal|fotboll|nogomet|サッカー)',re.I|re.S)
 
 # ---- Quellen: liefern {Name: Bildadresse} ----
 def chunks(l,n): return [l[i:i+n] for i in range(0,len(l),n)]
@@ -110,6 +110,24 @@ def wikidata(missing):
         rows=jget('https://query.wikidata.org/sparql',query=q,format='json')['results']['bindings']
         return {names[r['pt']['value']]:r['img']['value'].replace('http:','https:')+'?width=330' for r in rows}
     return pooled(one,chunks(missing,60))
+def labels(missing):
+    """Wikidata nach Name/Alias in mehreren Sprachen; nur wenn genau EIN Fussballer so heisst"""
+    def one(part):
+        names={clean(n):n for n,_ in part}
+        v=' '.join(json.dumps(x,ensure_ascii=False)+'@'+l for x in names for l in ('en','es','de','fr','it','nl','pt','mul'))
+        q='SELECT ?l ?p ?img WHERE { VALUES ?l {%s} ?p rdfs:label|skos:altLabel ?l; wdt:P106 wd:Q937857; wdt:P569 ?d. FILTER(YEAR(?d)>1980) OPTIONAL{?p wdt:P18 ?img} }'%v
+        found={}
+        for r in jget('https://query.wikidata.org/sparql',query=q,format='json')['results']['bindings']:
+            found.setdefault(r['l']['value'],{})[r['p']['value']]=r.get('img',{}).get('value')
+        out={}
+        for x,people in found.items():
+            img=next(iter(people.values()))
+            if len(people)==1 and img: out[names[x]]=img.replace('http:','https:')+'?width=330'
+        return out
+    return pooled(one,chunks(missing,25),2)
+def byname(lang):
+    """weitere Wikipedia-Sprachen: Artikel unter dem reinen Namen, Beschreibung muss Fussball nennen"""
+    return lambda m: wiki(lang)([(n,clean(n)) for n,_ in m])
 def wikisearch(missing):
     """andere Schreibweise: Suche, aber nur Treffer mit gleichem Namen und Fussball-Beschreibung"""
     def one(item):
@@ -132,7 +150,7 @@ def apifootball(missing):
         if len(hit)==1 and hit[0][2]: out[n]=hit[0][2]
     return out
 def sportsdb(missing):
-    end=time.time()+min(300,left()); out={}
+    end=time.time()+min(1500,left()); out={}
     try: tried=json.load(open('cache/sportsdb.json',encoding='utf-8'))
     except Exception: tried={}
     for n,_ in sorted(missing,key=lambda x:tried.get(x[0],0)):
@@ -140,7 +158,7 @@ def sportsdb(missing):
         try:
             d=jget('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php',p=clean(n))
             tried[n]=int(time.time())
-            hit=[p for p in d.get('player') or [] if p.get('strSport')=='Soccer' and same(n,p.get('strPlayer',''))]
+            hit=[p for p in d.get('player') or [] if p.get('strSport')=='Soccer' and p.get('strGender')!='Female' and same(n,p.get('strPlayer',''))]
             if len(hit)==1 and (hit[0].get('strCutout') or hit[0].get('strThumb')): out[n]=hit[0].get('strCutout') or hit[0]['strThumb']
         except Exception as e: errors[n]='TheSportsDB Suche: '+str(e)
     write('cache/sportsdb.json',json.dumps(tried,ensure_ascii=False))
@@ -276,7 +294,7 @@ def main():
             shutil.copy(f,A+t); man[n]={'file':t,'quelle':'eigenes','title':dict(players)[n]}
         elif not f.endswith('.txt'): print('Eigenes Foto ignoriert (Name unbekannt oder defekt):',f)
     sources=[('Commons Prime',lambda m:commons_prime(m,prime)),('EA Sports FC',lambda m:easports([x for x in m if x[0] not in prime])),('Wikipedia en',wiki('en')),('Wikidata',wikidata),('API-Football',apifootball),
-      ('Wikipedia es',wiki('es')),('Wikipedia de',wiki('de')),('Wikipedia fr',wiki('fr')),('Wikipedia it',wiki('it')),('Premier League',fpl('26')),('Premier League 25',fpl('25')),('Wikipedia Suche',wikisearch),('Commons',commons),('TheSportsDB',sportsdb)]
+      ('Wikipedia es',wiki('es')),('Wikipedia de',wiki('de')),('Wikipedia fr',wiki('fr')),('Wikipedia it',wiki('it')),('Premier League',fpl('26')),('Premier League 25',fpl('25')),('Wikipedia Suche',wikisearch),('Wikidata Name',labels),('Wikipedia pt',byname('pt')),('Wikipedia nl',byname('nl')),('Wikipedia ca',byname('ca')),('Wikipedia tr',byname('tr')),('Wikipedia pl',byname('pl')),('Wikipedia da',byname('da')),('Wikipedia sv',byname('sv')),('Wikipedia hr',byname('hr')),('Wikipedia eu',byname('eu')),('Wikipedia ja',byname('ja')),('Commons',commons),('TheSportsDB',sportsdb)]
     for label,source in sources:
         missing=[p for p in players if p[0] not in man]
         if not missing or left()<=0: break
