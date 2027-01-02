@@ -60,7 +60,7 @@ open('app/src/main/assets/birth.js','w',encoding='utf-8').write('window.BIRTH='+
 crests=json.loads(open('app/src/main/assets/crests.js',encoding='utf-8').read().strip().rstrip(';')[len('window.CRESTS='):])
 def api(p): return json.loads(get('https://en.wikipedia.org/w/api.php?'+urllib.parse.urlencode(dict(p,format='json',formatversion=2,redirects=1,action='query'))))['query']
 titles=dict(json.load(open('clubs.json',encoding='utf-8')))
-titles.update({l:l for l in ['Bundesliga','Premier League','La Liga','Serie A','Ligue 1']})
+titles.update({l:l for l in ['Bundesliga','Premier League','La Liga','Serie A','Ligue 1','UEFA Champions League','UEFA Europa League','UEFA Conference League']})
 for name in list(titles)+json.load(open('clubnames.json',encoding='utf-8'))+[x['club'] for x in json.loads(open('app/src/main/assets/squad.js',encoding='utf-8').read().strip().rstrip(';')[len('window.SQUAD='):])]:
     if slug(name) in crests: continue
     try:

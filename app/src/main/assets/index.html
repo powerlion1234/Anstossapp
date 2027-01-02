@@ -790,7 +790,7 @@ const opponent=c=>c.cup?c.cup.opp:c.fixtures[c.day];
 function hubHTML(c){const t=sorted(c),rank=t.findIndex(x=>x[0]===c.club)+1,o=opponent(c),round=c.cup?c.cup.label:`${c.league} · Spieltag ${c.day+1}/${c.fixtures.length}`,goal=Math.max(1,t.map(x=>x[0]).sort((a,b)=>clubPower(b)-clubPower(a)).indexOf(c.club)+1);
   return`<div class="hub">${logo(c.club)} <b>${c.club}</b><br><small>Saison ${c.season}/${(c.season+1)%100}</small><div class="g g3 tiles"><div class="tile">Platz<h2>${rank}</h2></div><div class="tile">Stärke<h2>${avg(lineup(c))}</h2></div><div class="tile">Mio. €<h2>${c.money}</h2></div></div><small>Saisonziel: mindestens Platz ${goal} · ${rank<=goal?'auf Kurs':'in Gefahr'}</small></div>
   <div class="next"><small>${round}</small><h2>${o}</h2><small>Gegnerstärke ${clubPower(o)}</small><button id="kick" class="on" style="width:100%">Anpfiff</button></div>
-  <div class="g tiles"><button id="squad">Aufstellung</button><button id="train">Training</button><button id="market">Markt</button><button id="tab">Tabelle</button><button id="top">Torjäger</button></div>`}
+  <div class="g tiles"><button id="squad">Aufstellung</button><button id="train">Training</button><button id="market">Markt</button><button id="tab">Wettbewerbe</button><button id="top">Torjäger</button></div>`}
 function bindHub(){$('#train').onclick=training;$('#kick').onclick=match;$('#squad').onclick=()=>squadView();$('#market').onclick=market;$('#tab').onclick=tableView;$('#top').onclick=scorersView}
 function hub(){const c=car();if(!c)return pickClub();page('Karriere',hubHTML(c)+(c.titles.length?`<h3>Titel</h3>${c.titles.map(t=>`<p>${t}</p>`).join('')}`:'')+'<button id="quit" style="width:100%;margin-top:14px">Karriere beenden</button>');bindHub();
   $('#quit').onclick=e=>{if(e.target.dataset.sure){S('career',null);pickClub()}else{e.target.dataset.sure=1;e.target.textContent='Wirklich beenden? Nochmal tippen'}}}
@@ -801,7 +801,7 @@ function squadView(pick){const c=car(),xi=lineup(c),sel=typeof pick==='number'?p
   app.querySelectorAll('[data-b]').forEach(e=>e.onclick=()=>{const x=car(),n=e.dataset.b,k=sel>=0?sel:NEED.indexOf(info(n)?.pos);if(k<0)return;x.xi=lineup(x);x.xi[k]=n;saveCar(x);squadView()})}
 function market(){const c=car();if(!c.offers||c.offerDay!==c.season+'-'+c.day){c.offers=mix(ALL.filter(p=>!p.legend&&p.y&&!c.squad.includes(p.n))).slice(0,8).map(p=>p.n);c.offerDay=c.season+'-'+c.day;saveCar(c)}
   const price=n=>Math.max(3,Math.round((rating(n)-70)**2/3));
-  page('Transfermarkt',`<p>Budget: <b>${c.money} Mio. €</b></p>${c.offers.filter(n=>!c.squad.includes(n)).map(n=>{const p=ALL.find(x=>x.n===n);return`<button class="offer" data-n2="${n}"${price(n)>c.money?' disabled':''}>${face(n)}<span><b>${n}</b><small>${p.pos} · Stärke ${rating(n)}</small></span>${logo(p.club)}<em>${price(n)} Mio.</em></button>`}).join('')}<p class="m">Neue Angebote nach jedem Spiel. Preise sind Spielwerte.</p>`);
+  page('Transfermarkt',`<p>Budget: <b>${c.money} Mio. €</b> · ${windowText(c)}</p>${c.offers.filter(n=>!c.squad.includes(n)).map(n=>{const p=ALL.find(x=>x.n===n);return`<button class="offer" data-n2="${n}"${price(n)>c.money?' disabled':''}>${face(n)}<span><b>${n}</b><small>${p.pos} · Stärke ${rating(n)}</small></span>${logo(p.club)}<em>${price(n)} Mio.</em></button>`}).join('')}<p class="m">Neue Angebote nach jedem Spiel. Preise sind Spielwerte.</p>`);
   app.querySelectorAll('[data-n2]').forEach(b=>b.onclick=()=>{const x=car(),n=b.dataset.n2;x.money-=price(n);x.xi=lineup(x);x.squad.push(n);x.start[n]=rating(n);const pos=info(n)?.pos;let worst=-1;NEED.forEach((q,i)=>{if(q===pos&&(worst<0||rating(x.xi[i])<rating(x.xi[worst])))worst=i});if(worst>=0&&rating(n)>rating(x.xi[worst]))x.xi[worst]=n;saveCar(x);fx(true);market()})}
 function tableView(){const c=car();page('Tabelle',sorted(c).map(([n,t],i)=>`<div class="rank${n===c.club?' mine':''}"><b>${i+1}</b>${logo(n)}<span>${n}</span><small>${t.d>0?'+':''}${t.d}</small><b>${t.p}</b></div>`).join(''))}
 // Spielsituationen: jede ist eine Frage
@@ -829,16 +829,16 @@ function match(){recentMatchPlayers.length=0;const c=car(),o=opponent(c),diff=av
     bs.forEach(b=>b.onclick=()=>resolve(b));timer=setInterval(()=>{if(run!==id)return clearInterval(timer);if(--left<=0)resolve(null);else $('.clock').textContent=left},1000)};
   const goals=d=>{let g=0;for(let k=0;k<5;k++)if(Math.random()<.24+d/150)g++;return g};
   const finish=()=>{let note='';if(c.cup?.final&&score.us===score.them){const win=Math.random()<.5+diff/40;score[win?'us':'them']++;note='Entscheidung in der Verlängerung.'}
-    const won=score.us>score.them,draw=score.us===score.them,money=won?12:draw?5:2;c.money+=money;
+    const won=score.us>score.them,draw=score.us===score.them,money=won?12:draw?5:2;
     if(note){const n=won?scorerOf(c,c.club):scorerOf(c,o);goal(c,n,won?c.club:o)}
     const changed=xi.filter(info).map(n=>{const before=rating(n);let pts=won?.25:draw?0:-.25;pts+=log.filter(x=>x===n).length*.8;if(['Tor','Abwehr'].includes(info(n).pos)){if(!score.them)pts+=.4;if(score.them>=3)pts-=.4}if(c.start[n]===undefined)c.start[n]=before;develop(c,n,pts);CUR=c;const d=rating(n)-before;return d?`${n} ${d>0?'▲':'▼'} ${rating(n)}`:''}).filter(Boolean);
     if(changed.length)note+='<br>Stärke: '+changed.join(', ');gain({xp:won?200:80,coins:won?40:15,rounds:1});
     if(c.cup){note+=clPlayed(c,score.us,score.them);nextCup(c)}
     else{const add=(n,a,b)=>{const t=c.table[n];t.d+=a-b;t.p+=a>b?3:a===b?1:0};add(c.club,score.us,score.them);add(o,score.them,score.us);
       const rest=mix(Object.keys(c.table).filter(n=>n!==c.club&&n!==o));for(let k=0;k+1<rest.length;k+=2){const d=clubPower(rest[k])-clubPower(rest[k+1]),a=goals(d),b=goals(-d);add(rest[k],a,b);add(rest[k+1],b,a);for(let z=0;z<a;z++)goal(c,scorerOf(c,rest[k]),rest[k]);for(let z=0;z<b;z++)goal(c,scorerOf(c,rest[k+1]),rest[k+1])}
-      c.day++;if(c.day>=c.fixtures.length){const rank=sorted(c).findIndex(x=>x[0]===c.club)+1;if(rank===1){c.titles.push(`${c.league} ${c.season+1}`);c.money+=40;note='Meister! '}else note=`Saison beendet auf Platz ${rank}. `;
-        c.q=rank<=QUOTA[c.league];if(c.q)note+='Du spielst nächste Saison Champions League.';endSeason(c)}else nextCup(c)}
-    saveCar(c);page('Abpfiff',`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><h2>${won?'Sieg!':draw?'Unentschieden':'Niederlage'}</h2><p style="text-align:center">+${money} Mio. € ${note}</p><button class="gold" id="on">Weiter</button>`);fx(won);$('#on').onclick=hub};
+      c.day++;if(c.day>=c.fixtures.length){const rank=sorted(c).findIndex(x=>x[0]===c.club)+1;if(rank===1){c.titles.push(`${c.league} ${c.season+1}`);note='Meister! '}else note=`Saison beendet auf Platz ${rank}. `;
+        c.comp=tierOf(c.league,rank-1);note+=`Nächste Saison: ${COMP[c.comp]}.`;endSeason(c)}else nextCup(c)}
+    saveCar(c);page('Abpfiff',`<div class="scoreboard">${logo(c.club)}<b>${score.us} : ${score.them}</b>${logo(o)}</div><h2>${won?'Sieg!':draw?'Unentschieden':'Niederlage'}</h2><p style="text-align:center">${note}</p><button class="gold" id="on">Weiter</button>`);fx(won);$('#on').onclick=hub};
   next()}
 const cupOpp=c=>one(['Real Madrid','FC Barcelona','FC Bayern München','Paris Saint-Germain','Manchester City','FC Liverpool','FC Arsenal','Inter Mailand'].filter(x=>x!==c.club));
 function endSeason(c){c.season++;newSeason(c)}
@@ -909,18 +909,20 @@ const oldHubFn=hub;hub=()=>{oldHubFn();if($('#kick')){fit();bar('kar')}};
 const oldSet=settings;settings=()=>{const i=window.setTab||0;oldSet();fit();const top=app.firstElementChild,p=[...app.querySelectorAll('.panel')],ver=$('#ver'),names=p.map(x=>x.querySelector('h3').textContent.replace('Ton und Anzeige','Anzeige'));p.forEach(x=>x.querySelector('h3').remove());p[p.length-1].append(ver);const[t,v]=tabbed(names,p);app.replaceChildren(top,t,v);[...t.children].forEach((b,k)=>b.addEventListener('click',()=>window.setTab=k));if(p[i])t.children[i].click()};
 
 // Saison 26/27: Champions League läuft zwischen den Ligaspieltagen
-const QUOTA={'Bundesliga':7,'Premier League':8,'La Liga':7,'Serie A':7,'Ligue 1':7},CLDAY=[2,5,8,11,14,17,20,23,25,26,27,28,29,30,31,32,33],KO=['','Playoff','Achtelfinale','Viertelfinale','Halbfinale','Finale'];
-function initCL(c){const top=l=>leagueClubs(l).map(x=>[x,clubPower(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const q=c.q??top(c.league).indexOf(c.club)<QUOTA[c.league];
-  const teams=Object.keys(QUOTA).flatMap(l=>{let t=top(l).slice(0,QUOTA[l]);if(l===c.league){t=t.filter(x=>x!==c.club);t=q?[c.club,...t].slice(0,QUOTA[l]):top(l).filter(x=>x!==c.club).slice(0,QUOTA[l])}return t});
-  c.cl={teams,table:Object.fromEntries(teams.map(n=>[n,{p:0,d:0}])),n:0,st:q?0:6,agg:0,leg:0,opps:mix(teams.filter(x=>x!==c.club)).slice(0,8)};nextCup(c)}
+const COMP={cl:'UEFA Champions League',el:'UEFA Europa League',ecl:'UEFA Conference League'},
+QUOTA={'Bundesliga':[7,7,4],'Premier League':[8,8,4],'La Liga':[7,7,6],'Serie A':[7,7,6],'Ligue 1':[7,7,4]},CLDAY=[2,5,8,11,14,17,20,23,25,26,27,28,29,30,31,32,33],KO=['','Playoff','Achtelfinale','Viertelfinale','Halbfinale','Finale'];
+const topOf=l=>leagueClubs(l).map(x=>[x,clubPower(x)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),tierOf=(l,r)=>r<QUOTA[l][0]?'cl':r<QUOTA[l][0]+QUOTA[l][1]?'el':'ecl';
+function initCL(c){const comp=c.comp||tierOf(c.league,topOf(c.league).indexOf(c.club)),k=['cl','el','ecl'].indexOf(comp);
+  const teams=Object.keys(QUOTA).flatMap(l=>{const q=QUOTA[l],from=q.slice(0,k).reduce((a,b)=>a+b,0);const own=l===c.league,t=topOf(l).filter(x=>x!==c.club),size=q[k]-(own?1:0),a=Math.max(0,Math.min(from,t.length-size)),part=t.slice(a,a+size);return own?[c.club,...part]:part});
+  c.cl={comp,teams,table:Object.fromEntries(teams.map(n=>[n,{p:0,d:0}])),n:0,st:0,agg:0,leg:0,opps:mix(teams.filter(x=>x!==c.club)).slice(0,comp==='ecl'?6:8)};nextCup(c)}
 const clGoals=d=>[1,2,3,4,5].filter(()=>Math.random()<Math.max(.08,Math.min(.6,.27+d/100))).length;
 const clSorted=c=>Object.entries(c.cl.table).sort((a,b)=>b[1].p-a[1].p||b[1].d-a[1].d);
-function nextCup(c){const l=c.cl;c.cup=null;if(!l||l.st>5||c.day<Math.floor(CLDAY[l.n]*c.fixtures.length/34))return;const o=l.st?l.opp:l.opps[l.n];c.cup={opp:o,final:l.st===5,label:'Champions League · '+(l.st?KO[l.st]+(l.st<5?(l.leg?' Rückspiel':' Hinspiel'):''):`Ligaphase ${l.n+1}/8`)}}
+function nextCup(c){const l=c.cl;c.cup=null;if(!l||l.st>5||c.day<Math.floor(CLDAY[l.n]*c.fixtures.length/34))return;const o=l.st?l.opp:l.opps[l.n];c.cup={opp:o,final:l.st===5,label:COMP[l.comp].slice(5)+' · '+(l.st?KO[l.st]+(l.st<5?(l.leg?' Rückspiel':' Hinspiel'):''):`Ligaphase ${l.n+1}/${l.opps.length}`)}}
 function clPlayed(c,us,them){const l=c.cl,o=c.cup.opp,add=(n,a,b)=>{const t=l.table[n];t.d+=a-b;t.p+=a>b?3:a===b?1:0},draw=from=>one(from.filter(x=>x!==c.club));l.n++;
   if(!l.st){add(c.club,us,them);add(o,them,us);const r=mix(l.teams.filter(x=>x!==c.club&&x!==o));for(let k=0;k+1<r.length;k+=2){const d=clubPower(r[k])-clubPower(r[k+1]),a=clGoals(d),b=clGoals(-d);add(r[k],a,b);add(r[k+1],b,a)}
-    if(l.n<8)return'';const names=clSorted(c).map(x=>x[0]),rank=names.indexOf(c.club)+1;if(rank>24){l.st=6;return` CL-Aus als ${rank}.`}if(rank>8){l.st=1;l.opp=draw(names.slice(8,24))}else{l.st=2;l.n=10;l.opp=draw(names.slice(8,24))}return` CL-Ligaphase: Platz ${rank}.`}
-  if(l.st===5){l.st=6;if(us>them){c.titles.push(`Champions League ${c.season+1}`);c.money+=60;return' Du gewinnst die Champions League!'}return' Finale verloren.'}
-  l.agg+=us-them;if(!l.leg){l.leg=1;return''}const w=l.agg>0||(!l.agg&&Math.random()<.5),even=!l.agg;l.agg=l.leg=0;if(!w){l.st=6;return' Aus in der Champions League.'}l.st++;l.opp=draw(clSorted(c).slice(0,16).map(x=>x[0]).filter(x=>x!==o));return even?' Weiter im Elfmeterschießen.':' Du bist weiter.'}
+    if(l.n<l.opps.length)return'';l.n=8;const names=clSorted(c).map(x=>x[0]),rank=names.indexOf(c.club)+1;if(rank>24){l.st=6;return` Europapokal-Aus als ${rank}.`}if(rank>8){l.st=1;l.opp=draw(names.slice(8,24))}else{l.st=2;l.n=10;l.opp=draw(names.slice(8,24))}return` Ligaphase: Platz ${rank}.`}
+  if(l.st===5){l.st=6;if(us>them){c.titles.push(`${COMP[l.comp]} ${c.season+1}`);return` Du gewinnst die ${COMP[l.comp]}!`}return' Finale verloren.'}
+  l.agg+=us-them;if(!l.leg){l.leg=1;return''}const w=l.agg>0||(!l.agg&&Math.random()<.5),even=!l.agg;l.agg=l.leg=0;if(!w){l.st=6;return' Aus im Europapokal.'}l.st++;l.opp=draw(clSorted(c).slice(0,16).map(x=>x[0]).filter(x=>x!==o));return even?' Weiter im Elfmeterschießen.':' Du bist weiter.'}
 // Seiten ohne Scrollen, Zurück, Zahnrad
 const calm=()=>document.body.classList.remove('q');
 function paged(sel,per){fit();const r=[...app.querySelectorAll(sel)];if(!r.length)return;const mark=document.createElement('i');r[0].before(mark);mark.replaceWith(swipe(r,per,'list'))}
@@ -937,5 +939,25 @@ const tv=tableView;tableView=()=>{tv();const top=app.firstElementChild,a=[...app
 const ohb=hub;hub=()=>{calm();const c=car();if(c&&c.v!==2){const cl=leagueClubs(c.league).filter(x=>x!==c.club),h=mix(cl);c.fixtures=[...h,...h];c.day=0;c.v=2;c.table=Object.fromEntries([c.club,...cl].map(n=>[n,{p:0,d:0,g:0}]));initCL(c);saveCar(c)}ohb()};
 const gb=document.createElement('button');gb.id='zahn';gb.textContent='⚙';gb.setAttribute('aria-label','Einstellungen');gb.onclick=()=>settings();document.body.appendChild(gb);
 window.androidBack=()=>{const b=$('#home');if(b)b.click();else if(tab!=='home'){tab='home';menu()}return true};
+
+// Festes Saisonbudget, Wechsel nur mit Interesse und nur im Transferfenster
+// Sommer: Spieltag 1-3, Winter: drei Spieltage ab Saisonmitte
+const winter=c=>Math.floor(c.fixtures.length/2),windowOpen=c=>c.day<3||(c.day>=winter(c)&&c.day<winter(c)+3),windowText=c=>windowOpen(c)?`${c.day<3?'Sommer':'Winter'}fenster offen bis Spieltag ${c.day<3?3:winter(c)+3}`:c.day<winter(c)?`Fenster zu · Winter ab Spieltag ${winter(c)+1}`:'Fenster zu · wieder im Sommer';
+const budgetFor=c=>Math.max(15,Math.round((clubPower(c.club)-64)*8)),B11={};
+const oh3=hub;hub=()=>{const c=car();if(c){if(!c.cl?.comp)initCL(c);if(c.bs!==c.season){c.bs=c.season;c.money=budgetFor(c)}saveCar(c)}oh3()};
+function interest(n,c){const p=info(n),r=rating(n),me=clubPower(c.club),own=B11[p.club]||(B11[p.club]={x:best11(squadOf(p.club)),pw:clubPower(p.club)});
+  return Math.max(0,Math.min(95,Math.round(45+(me-r)*5+(own.x.includes(n)?-10:30)+(me-own.pw)*2+({cl:12,el:5}[c.cl?.comp]||0))))}
+market=()=>{calm();const c=car(),day=c.season+'-'+c.day;if(c.nd!==day){c.nd=day;c.no=[];saveCar(c)}
+  const row=(n,info2,off,k)=>{const b=document.createElement('button');b.className='offer';b.disabled=off;b.innerHTML=`${face(n)}<span><b>${n}</b><small>${info2}</small></span>`;b.onclick=k;return b};
+  const all=ALL.filter(p=>!p.legend&&p.y&&p.club!==c.club&&!c.squad.includes(p.n)).map(p=>[p,interest(p.n,c)]);
+  const views=['Tor','Abwehr','Mittelfeld','Sturm'].map(pos=>swipe(all.filter(([p,i])=>p.pos===pos&&i>=25).sort((a,b)=>rating(b[0].n)-rating(a[0].n)).slice(0,48).map(([p,i])=>{const n=p.n,cost=priceOf(n),no=c.no.includes(n);
+    return row(n,`Stärke ${rating(n)} · ${cost} Mio. · ${no?'abgelehnt':'Interesse '+i+' %'}`,no||cost>c.money||!windowOpen(c),()=>{const x=car();if(Math.random()*100<i){x.money-=cost;x.squad.push(n);x.start[n]=rating(n);say(n+' kommt!')}else{x.no.push(n);say(n+' lehnt ab.')}saveCar(x);market()})}),6,'list'));
+  views.push(swipe(c.squad.map(n=>{const v=Math.round(priceOf(n)*.7);return row(n,`Stärke ${rating(n)} · +${v} Mio.`,c.squad.length<=11||!windowOpen(c),e=>{const b=e.currentTarget;if(!b.classList.contains('on'))return b.classList.add('on');const x=car();x.money+=v;x.squad=x.squad.filter(y=>y!==n);x.xi=null;x.xi=best11(x.squad);saveCar(x);market()})}),6,'list'));
+  page('Markt',`<p class="m">Budget: <b>${c.money} Mio. €</b> · ${windowText(c)}</p>`);fit();const[t,v]=tabbed(['Tor','Abwehr','Mitte','Sturm','Verkauf'],views);app.append(t,v);
+  [...t.children].forEach((x,k)=>x.addEventListener('click',()=>{window.mTab=k;hydrate()}));t.children[window.mTab||0].click();$('#home').onclick=hub};
+sales=()=>{window.mTab=4;market()};
+const compLogo=n=>(window.CRESTS||{})[slug(n)]?`<img src="${CRESTS[slug(n)]}" alt="${n}" style="height:34px">`:n.replace('UEFA ','');
+tableView=()=>{calm();const c=car(),line=([n,x],i)=>el('rank'+(n===c.club?' mine':''),`<b>${i+1}</b>${logo(n)}<span>${n}</span><small>${x.d>0?'+':''}${x.d}</small><b>${x.p}</b>`),names=[c.league,COMP[c.cl.comp]];
+  page('Wettbewerbe','');fit();const[t,v]=tabbed(names,[swipe(sorted(c).map(line),10,'list'),swipe(clSorted(c).map(line),10,'list')]);[...t.children].forEach((b,k)=>b.innerHTML=compLogo(names[k]));app.append(t,v);$('#home').onclick=hub;hydrate()};
 applyLook();menu();
 </script></body></html>
